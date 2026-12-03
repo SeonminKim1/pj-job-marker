@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>공고 메모장</h1>
+    <label class="switch" title="켜기/끄기">
+      <input type="checkbox" id="enabled">
+      <span>사용</span>
+    </label>
+  </header>
+
+  <p class="hint">공고 카드에 마우스를 올리고 <b>♥ 관심 · 🤔 고민 · ✕ 패스</b> 중 하나를 누르세요.</p>
+
+  <div id="lists"></div>
+  <p class="empty" id="empty">아직 표시한 공고가 없습니다.</p>
+
+  <div class="mode">
+    <span>패스한 공고:</span>
+    <label><input type="radio" name="mode" value="mark"> X 표시</label>
+    <label><input type="radio" name="mode" value="hide"> 숨기기</label>
+  </div>
+
+  <details>
+    <summary>백업 / 복원</summary>
+    <textarea id="bulk" placeholder="내보내기를 누르면 여기에 백업(JSON)이 나오고 클립보드에도 복사돼요. 다른 PC에선 여기에 붙여넣고 복원을 누르세요."></textarea>
+    <div class="row">
+      <button id="import">복원</button>
+      <button id="export">내보내기(복사)</button>
+    </div>
+  </details>
+
+  <script src="popup.js"></script>
+</body>
+</html>

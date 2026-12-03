@@ -1,0 +1,310 @@
+(() => {
+  // 공고 단위로 관심 / 고민 / 패스 를 표시한다.
+  // 내부 키: like(관심) / hold(고민) / block(패스)
+  const ATTR = { block: "data-jb-blocked", like: "data-jb-liked", hold: "data-jb-hold" };
+  const MARKED = "[data-jb-blocked], [data-jb-liked], [data-jb-hold]";
+  const EXTRA_ATTRS = ["data-jb-label", "data-jb-static", "data-jb-sig"];
+  const TYPES = {
+    like:  { label: "관심", icon: "♥",  cls: "jb-l", banner: "♥ 관심 표시한 공고예요" },
+    hold:  { label: "고민", icon: "🤔", cls: "jb-h", banner: "🤔 고민 중인 공고예요" },
+    block: { label: "패스", icon: "✕",  cls: "jb-b", banner: "✕ 패스한 공고예요" }
+  };
+  const TYPE_ORDER = ["like", "hold", "block"];
+  const typeOf = (t) => (t === "like" || t === "hold" ? t : "block");
+  const site = (window.JB_SITES || []).find((s) => s.host.test(location.hostname)) || null;
+  if (!site) return;
+  const store = chrome.storage.local;
+  const DEFAULTS = { postings: [], enabled: true, mode: "mark" };
+
+  let postings = new Map(); // 공고 id -> { id, title, company, url, memo, type }
+  let enabled = true;
+  let lastUrl = location.href;
+  let bannerSeen = new Set();
+
+  // ---------- 카드 찾기 ----------
+  function isCardSized(el) {
+    const r = el.getBoundingClientRect();
+    return r.height >= 40 && r.width >= 100 && r.height <= Math.max(700, innerHeight * 0.8);
+  }
+
+  // 사이트 선택자에 맞는 가장 바깥쪽 카드
+  function siteCard(el) {
+    if (!el?.closest) return null;
+    let c = el.closest(site.cards);
+    while (c) {
+      const outer = c.parentElement && c.parentElement.closest(site.cards);
+      if (outer && isCardSized(outer)) c = outer;
+      else break;
+    }
+    return c && isCardSized(c) ? c : null;
+  }
+
+  // ---------- 표시 ----------
+  function labelOf(p) {
+    const t = TYPES[typeOf(p.type)].label;
+    return p.memo ? `${t} — ${p.memo}` : t;
+  }
+
+  function clearMark(el) {
+    for (const a of Object.values(ATTR)) el.removeAttribute(a);
+    for (const a of EXTRA_ATTRS) el.removeAttribute(a);
+  }
+
+  function mark(card, p) {
+    const type = typeOf(p.type);
+    const label = labelOf(p);
+    const sig = `${type}|${label}`;
+    if (card.getAttribute("data-jb-sig") === sig) return;
+    clearMark(card);
+    card.setAttribute(ATTR[type], "");
+    card.setAttribute("data-jb-label", label);
+    card.setAttribute("data-jb-sig", sig);
+    if (getComputedStyle(card).position === "static") card.setAttribute("data-jb-static", "");
+  }
+
+  function unmarkAll() {
+    document.querySelectorAll(MARKED).forEach(clearMark);
+    document.getElementById("jb-banners")?.remove();
+    bannerSeen = new Set();
+  }
+
+  // ---------- 상단 배너 (공고 상세 페이지) ----------
+  function showBanner(p) {
+    if (window.top !== window || bannerSeen.has(p.id)) return;
+    bannerSeen.add(p.id);
+    let wrap = document.getElementById("jb-banners");
+    if (!wrap) {
+      wrap = document.createElement("div");
+      wrap.id = "jb-banners";
+      wrap.className = "jb-ui";
+      document.documentElement.appendChild(wrap);
+    }
+    const type = typeOf(p.type);
+    const bar = document.createElement("div");
+    bar.className = `jb-banner jb-banner-${type}`;
+    const span = document.createElement("span");
+    span.textContent = p.memo ? `${TYPES[type].banner} — ${p.memo}` : TYPES[type].banner;
+    const close = document.createElement("button");
+    close.textContent = "✕";
+    close.title = "닫기";
+    close.addEventListener("click", () => bar.remove());
+    bar.append(span, close);
+    wrap.appendChild(bar);
+  }
+
+  // ---------- 스캔 ----------
+  function scan() {
+    if (location.href !== lastUrl) {
+      lastUrl = location.href;
+      document.getElementById("jb-banners")?.remove();
+      bannerSeen = new Set();
+    }
+    if (!enabled || !document.body || !postings.size) return;
+
+    document.querySelectorAll(site.postingLinks).forEach((a) => {
+      const card = siteCard(a);
+      if (!card) return;
+      const info = site.posting(card);
+      const p = info && postings.get(info.id);
+      if (p) mark(card, p);
+      else if (card.hasAttribute("data-jb-sig")) clearMark(card); // 무한스크롤로 카드가 재사용된 경우
+    });
+
+    if (site.detailPostingId) {
+      const id = site.detailPostingId();
+      const p = id && postings.get(id);
+      if (p) showBanner(p);
+    }
+  }
+
+  let timer = null;
+  function scheduleScan() {
+    if (timer) return;
+    timer = setTimeout(() => { timer = null; scan(); }, 300);
+  }
+
+  // ---------- 설정 로드 ----------
+  function applySettings(data) {
+    postings = new Map();
+    for (const p of data.postings || []) {
+      if (p && p.id) postings.set(p.id, { ...p, type: typeOf(p.type) });
+    }
+    enabled = data.enabled !== false;
+    document.documentElement.setAttribute("data-jb-mode", data.mode === "hide" ? "hide" : "mark");
+    unmarkAll();
+    scan();
+  }
+
+  store.get(DEFAULTS, applySettings);
+  chrome.storage.onChanged.addListener((_, area) => {
+    if (area === "local" && alive()) store.get(DEFAULTS, applySettings);
+  });
+
+  new MutationObserver((muts) => {
+    for (const m of muts) {
+      if (m.target.closest?.(".jb-ui")) continue;
+      scheduleScan();
+      return;
+    }
+  }).observe(document.documentElement, { childList: true, subtree: true });
+
+  const intervalId = setInterval(() => {
+    if (!alive()) return clearInterval(intervalId);
+    if (!document.hidden) scheduleScan();
+  }, 3000);
+
+  // ---------- 확장 연결 확인 ----------
+  // 확장을 새로고침/업데이트하면 이미 열려 있던 탭의 스크립트는 연결이 끊긴다.
+  function alive() {
+    try { return !!chrome.runtime?.id; } catch { return false; }
+  }
+  function needReload() {
+    toast("확장이 업데이트됐어요. 이 페이지를 새로고침(⌘R)해 주세요.");
+  }
+
+  // ---------- 저장 (클릭 한 번) ----------
+  function savePostings(mutator, message) {
+    if (!alive()) return needReload();
+    store.get({ postings: [] }, ({ postings: list }) => {
+      const before = JSON.parse(JSON.stringify(list));
+      store.set({ postings: mutator(list) }, () => {
+        toast(message, () => {
+          if (!alive()) return needReload();
+          store.set({ postings: before });
+        });
+      });
+    });
+  }
+
+  function setPosting(info, company, type) {
+    savePostings((list) => {
+      const existing = list.find((p) => p.id === info.id);
+      if (existing) Object.assign(existing, { type, title: info.title || existing.title, url: info.url || existing.url, company: company || existing.company });
+      else list.push({ id: info.id, title: info.title, company: company || "", url: info.url, memo: "", type, addedAt: Date.now() });
+      return list;
+    }, `${TYPES[type].icon} ${TYPES[type].label} — ${info.title || company || "공고"}`);
+  }
+
+  function clearPosting(info) {
+    savePostings((list) => list.filter((p) => p.id !== info.id), `표시를 지웠어요 — ${info.title || "공고"}`);
+  }
+
+  // ---------- 잡플래닛 리뷰 검색 ----------
+  function searchName(name) {
+    // "(주)", "주식회사", "인핸스(Enhans)" 의 괄호 부분 등을 빼야 검색이 잘 됨
+    const cleaned = name.replace(/\([^)]*\)|㈜|주식회사|유한회사/g, " ").replace(/\s+/g, " ").trim();
+    return cleaned || name.trim();
+  }
+
+  function openReview(name) {
+    const url = `https://www.jobplanet.co.kr/search?query=${encodeURIComponent(searchName(name))}`;
+    window.open(url, "_blank", "noopener");
+  }
+
+  // ---------- 토스트 ----------
+  let toastTimer = null;
+  function toast(message, undo) {
+    if (window.top !== window) return;
+    let t = document.getElementById("jb-toast");
+    if (!t) {
+      t = document.createElement("div");
+      t.id = "jb-toast";
+      t.className = "jb-ui";
+      document.documentElement.appendChild(t);
+    }
+    t.textContent = "";
+    const span = document.createElement("span");
+    span.textContent = message;
+    t.appendChild(span);
+    if (undo) {
+      const b = document.createElement("button");
+      b.textContent = "되돌리기";
+      b.addEventListener("click", () => { undo(); t.remove(); });
+      t.appendChild(b);
+    }
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.remove(), 4000);
+  }
+
+  // ---------- 카드 위 호버 버튼 ----------
+  function cardCompanyName(card) {
+    if (site.nameAttr) {
+      const a = card.matches(`[${site.nameAttr}]`) ? card : card.querySelector(`[${site.nameAttr}]`);
+      if (a && a.getAttribute(site.nameAttr)) return a.getAttribute(site.nameAttr).trim();
+    }
+    if (site.cardName) {
+      const el = card.querySelector(site.cardName);
+      if (el && el.textContent.trim()) return el.textContent.trim();
+    }
+    if (site.cardNameImgAlt) {
+      const img = card.querySelector("img[alt]");
+      if (img && img.alt.trim()) return img.alt.trim();
+    }
+    return "";
+  }
+
+  let tools = null;
+  let toolsCard = null;
+
+  function makeButton(label, cls, title, onClick) {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.className = cls;
+    if (title) b.title = title;
+    b.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      onClick();
+      hideTools();
+    });
+    return b;
+  }
+
+  function hideTools() {
+    if (tools) tools.style.display = "none";
+    toolsCard = null;
+  }
+
+  function placeTools() {
+    if (!tools || !toolsCard) return;
+    const r = toolsCard.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) return hideTools();
+    tools.style.top = `${Math.max(4, r.top + 6)}px`;
+    tools.style.left = `${r.left + 6}px`;
+  }
+
+  function showTools(card) {
+    const post = site.posting(card);
+    if (!post) return hideTools();
+    const company = cardCompanyName(card);
+    if (!tools) {
+      tools = document.createElement("div");
+      tools.id = "jb-tools";
+      tools.className = "jb-ui";
+      document.documentElement.appendChild(tools);
+    }
+    toolsCard = card;
+    tools.textContent = "";
+    const current = postings.get(post.id)?.type;
+    for (const type of TYPE_ORDER) {
+      if (type === current) continue;
+      tools.appendChild(makeButton(`${TYPES[type].icon} ${TYPES[type].label}`, TYPES[type].cls, `이 공고를 ${TYPES[type].label}(으)로 표시`, () => setPosting(post, company, type)));
+    }
+    if (current) tools.appendChild(makeButton("해제", "jb-u", "표시 지우기", () => clearPosting(post)));
+    if (company) tools.appendChild(makeButton("🔍 리뷰", "jb-r", `잡플래닛에서 ${company} 리뷰 검색`, () => openReview(company)));
+    tools.title = [company, post.title].filter(Boolean).join(" · ");
+    tools.style.display = "flex";
+    placeTools();
+  }
+
+  document.addEventListener("mouseover", (e) => {
+    if (!enabled) return;
+    if (e.target.closest?.("#jb-tools")) return;
+    const card = siteCard(e.target);
+    if (card === toolsCard) return;
+    if (card) showTools(card);
+    else hideTools();
+  }, true);
+  addEventListener("scroll", placeTools, { passive: true, capture: true });
+  addEventListener("resize", placeTools);
+})();

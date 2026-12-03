@@ -1,0 +1,181 @@
+[data-jb-static] {
+  position: relative !important;
+}
+
+[data-jb-blocked]::after {
+  content: "✕  " attr(data-jb-label) !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 5 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 8px !important;
+  box-sizing: border-box !important;
+  border: 2px solid rgba(220, 38, 38, 0.75) !important;
+  border-radius: inherit !important;
+  background:
+    linear-gradient(to top right, transparent calc(50% - 1.5px), rgba(220, 38, 38, 0.55) calc(50% - 1.5px), rgba(220, 38, 38, 0.55) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+    linear-gradient(to bottom right, transparent calc(50% - 1.5px), rgba(220, 38, 38, 0.55) calc(50% - 1.5px), rgba(220, 38, 38, 0.55) calc(50% + 1.5px), transparent calc(50% + 1.5px)),
+    rgba(255, 255, 255, 0.78) !important;
+  color: #b91c1c !important;
+  font: 700 15px/1.35 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif !important;
+  text-align: center !important;
+  text-shadow: 0 0 4px #fff, 0 0 2px #fff !important;
+  pointer-events: none !important; /* 클릭은 그대로 통과 */
+  transition: opacity 0.15s !important;
+  opacity: 1 !important;
+}
+
+/* 마우스를 올리면 살짝 비쳐 보이게 */
+[data-jb-blocked]:hover::after {
+  opacity: 0.25 !important;
+}
+
+/* 숨기기 모드 */
+html[data-jb-mode="hide"] [data-jb-blocked] {
+  display: none !important;
+}
+
+/* ---------- 관심 공고 ---------- */
+[data-jb-liked] {
+  outline: 3px solid #16a34a !important;
+  outline-offset: -3px !important;
+}
+
+[data-jb-liked]::after {
+  content: "♥ " attr(data-jb-label) !important;
+  position: absolute !important;
+  top: auto !important;
+  right: 8px !important;
+  left: auto !important;
+  bottom: 8px !important;
+  z-index: 5 !important;
+  max-width: calc(100% - 16px) !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  background: #16a34a !important;
+  color: #fff !important;
+  font: 700 12px/1.4 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+  pointer-events: none !important;
+}
+
+/* ---------- 고민 공고 ---------- */
+[data-jb-hold] {
+  outline: 3px dashed #f59e0b !important;
+  outline-offset: -3px !important;
+}
+
+[data-jb-hold]::after {
+  content: "🤔 " attr(data-jb-label) !important;
+  position: absolute !important;
+  top: auto !important;
+  right: 8px !important;
+  left: auto !important;
+  bottom: 8px !important;
+  z-index: 5 !important;
+  max-width: calc(100% - 16px) !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  background: #f59e0b !important;
+  color: #1f2937 !important;
+  font: 700 12px/1.4 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+  pointer-events: none !important;
+}
+
+/* ---------- 상단 배너 ---------- */
+#jb-banners {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.jb-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px 10px 18px;
+  border-radius: 999px;
+  color: #fff;
+  font: 600 14px/1.3 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+.jb-banner-block { background: #b91c1c; }
+.jb-banner-hold { background: #d97706; }
+.jb-banner-like { background: #15803d; }
+
+.jb-banner button {
+  all: unset;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 999px;
+  font-size: 13px;
+}
+.jb-banner button:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* ---------- 카드 위 호버 버튼 ---------- */
+#jb-tools {
+  position: fixed;
+  z-index: 2147483646;
+  display: none;
+  align-items: center;
+  gap: 1px;
+  padding: 2px;
+  border-radius: 6px;
+  background: rgba(17, 24, 39, 0.85);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  font: 600 11px/1 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+}
+#jb-tools button {
+  all: unset;
+  cursor: pointer;
+  padding: 3px 6px;
+  border-radius: 4px;
+  color: #fff;
+}
+#jb-tools .jb-b:hover { background: #dc2626; }
+#jb-tools .jb-l:hover { background: #16a34a; }
+#jb-tools .jb-h:hover { background: #d97706; }
+#jb-tools .jb-u:hover { background: #4b5563; }
+#jb-tools .jb-r { margin-left: 2px; border-left: 1px solid rgba(255, 255, 255, 0.2); border-radius: 0 4px 4px 0; }
+#jb-tools .jb-r:hover { background: #2563eb; }
+
+/* ---------- 토스트 ---------- */
+#jb-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 10px;
+  background: #111827;
+  color: #fff;
+  font: 500 14px/1.3 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+#jb-toast button {
+  all: unset;
+  cursor: pointer;
+  color: #93c5fd;
+  font-weight: 700;
+}
