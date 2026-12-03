@@ -2,6 +2,10 @@
   position: relative !important;
 }
 
+[data-jb-flow] {
+  display: flow-root !important;
+}
+
 [data-jb-blocked]::after {
   content: "✕  " attr(data-jb-label) !important;
   position: absolute !important;

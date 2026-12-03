@@ -3,7 +3,7 @@
   // 내부 키: like(관심) / hold(고민) / block(패스)
   const ATTR = { block: "data-jb-blocked", like: "data-jb-liked", hold: "data-jb-hold" };
   const MARKED = "[data-jb-blocked], [data-jb-liked], [data-jb-hold]";
-  const EXTRA_ATTRS = ["data-jb-label", "data-jb-static", "data-jb-sig"];
+  const EXTRA_ATTRS = ["data-jb-label", "data-jb-static", "data-jb-flow", "data-jb-sig"];
   const TYPES = {
     like:  { label: "관심", icon: "♥",  cls: "jb-l", banner: "♥ 관심 표시한 공고예요" },
     hold:  { label: "고민", icon: "🤔", cls: "jb-h", banner: "🤔 고민 중인 공고예요" },
@@ -30,6 +30,7 @@
   // 사이트 선택자에 맞는 가장 바깥쪽 카드
   function siteCard(el) {
     if (!el?.closest) return null;
+    if (site.cardOf) return site.cardOf(el, isCardSized);
     let c = el.closest(site.cards);
     while (c) {
       const outer = c.parentElement && c.parentElement.closest(site.cards);
@@ -59,7 +60,10 @@
     card.setAttribute(ATTR[type], "");
     card.setAttribute("data-jb-label", label);
     card.setAttribute("data-jb-sig", sig);
-    if (getComputedStyle(card).position === "static") card.setAttribute("data-jb-static", "");
+    const cs = getComputedStyle(card);
+    if (cs.position === "static") card.setAttribute("data-jb-static", "");
+    // 안쪽이 float 으로 배치된 카드는 상자 높이가 실제보다 작음 → 내용을 감싸도록
+    if (cs.display === "block") card.setAttribute("data-jb-flow", "");
   }
 
   function unmarkAll() {
@@ -102,6 +106,8 @@
     if (!enabled || !document.body || !postings.size) return;
 
     document.querySelectorAll(site.postingLinks).forEach((a) => {
+      // 링크만으로 공고 id를 알 수 있으면, 표시 안 한 공고는 카드 찾기를 건너뜀 (성능)
+      if (site.linkId && !postings.has(site.linkId(a)) && !a.closest("[data-jb-sig]")) return;
       const card = siteCard(a);
       if (!card) return;
       const info = site.posting(card);
@@ -233,8 +239,11 @@
       if (a && a.getAttribute(site.nameAttr)) return a.getAttribute(site.nameAttr).trim();
     }
     if (site.cardName) {
-      const el = card.querySelector(site.cardName);
-      if (el && el.textContent.trim()) return el.textContent.trim();
+      // 배열이면 앞의 선택자부터 우선
+      for (const sel of [].concat(site.cardName)) {
+        const el = card.querySelector(sel);
+        if (el && el.textContent.trim()) return el.textContent.replace(/\s+/g, " ").trim();
+      }
     }
     if (site.cardNameImgAlt) {
       const img = card.querySelector("img[alt]");
