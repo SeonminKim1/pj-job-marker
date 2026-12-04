@@ -7,32 +7,29 @@
 
 ## 미리보기
 
-> 사진 속 채용 사이트의 글자와 이미지는 흐리게 처리했습니다. 확장이 그리는 테두리, X, 배지, 버튼만 선명하게 보입니다.
-
 관심(초록) · 고민(노랑) · 패스(X), 마우스를 올린 카드에는 버튼이 뜹니다.
 
 <table>
   <tr>
-    <td width="50%" align="center"><b>버튼 (확대)</b><br><img src="docs/images/buttons.png" width="100%" alt="버튼 확대"></td>
-    <td width="50%" align="center"><b>원티드</b><br><img src="docs/images/wanted-list.png" width="100%" alt="원티드"></td>
+    <td width="50%" align="center" valign="top"><b>카드 위 버튼 (확대)</b><br><img src="docs/images/buttons.png" width="100%" alt="버튼 확대"></td>
+    <td width="50%" align="center" valign="top"><b>공고 목록 - 원티드</b><br><img src="docs/images/wanted-list.png" width="100%" alt="원티드"></td>
   </tr>
   <tr>
-    <td width="50%" align="center"><b>잡플래닛</b><br><img src="docs/images/jobplanet-list.png" width="100%" alt="잡플래닛"></td>
-    <td width="50%" align="center"><b>리멤버</b><br><img src="docs/images/remember-list.png" width="100%" alt="리멤버"></td>
+    <td width="50%" align="center" valign="top"><b>공고 목록 - 잡플래닛</b><br><img src="docs/images/jobplanet-list.png" width="100%" alt="잡플래닛"></td>
+    <td width="50%" align="center" valign="top"><b>공고 목록 - 리멤버</b><br><img src="docs/images/remember-list.png" width="100%" alt="리멤버"></td>
   </tr>
   <tr>
-    <td width="50%" align="center"><b>그룹바이</b><br><img src="docs/images/groupby-list.png" width="100%" alt="그룹바이"></td>
-    <td width="50%" align="center"><b>사람인</b><br><img src="docs/images/saramin-search.png" width="100%" alt="사람인"></td>
+    <td width="50%" align="center" valign="top"><b>공고 목록 - 그룹바이</b><br><img src="docs/images/groupby-list.png" width="100%" alt="그룹바이"></td>
+    <td width="50%" align="center" valign="top"><b>공고 목록 - 사람인</b><br><img src="docs/images/saramin-search.png" width="100%" alt="사람인"></td>
   </tr>
 </table>
 
-**공고 상세 페이지**: 표시한 공고를 열면 위쪽에 배너가 뜹니다.
-
-<img src="docs/images/wanted-detail.png" width="600" alt="상세 배너">
-
-**공고 메모장 (팝업)**: 표시한 공고 목록이며, 누르면 상세 페이지로 이동합니다 (예시 데이터).
-
-<img src="docs/images/popup.png" width="260" alt="공고 메모장">
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top"><b>공고 상세 페이지</b><br><img src="docs/images/wanted-detail.png" width="100%" alt="상세 배너"><br>표시한 공고를 열면 위쪽에 배너가 뜹니다.</td>
+    <td width="50%" align="center" valign="top"><b>공고 메모장 (팝업)</b><br><img src="docs/images/popup.png" width="260" alt="공고 메모장"><br>누르면 상세 페이지로 이동 (예시 데이터)</td>
+  </tr>
+</table>
 
 ## 설치
 
