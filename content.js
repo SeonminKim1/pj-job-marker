@@ -27,10 +27,29 @@
     return r.height >= 40 && r.width >= 100 && r.height <= Math.max(700, innerHeight * 0.8);
   }
 
+  // 공고(linkId) 하나만 담고 있는 가장 바깥 상자 = 카드
+  function singlePostingCard(el) {
+    let node = el.nodeType === 1 ? el : el.parentElement;
+    let best = null;
+    for (let depth = 0; node && node !== document.body && depth < 15; depth++) {
+      const ids = new Set();
+      if (node.matches(site.postingLinks)) ids.add(site.linkId(node));
+      for (const a of node.querySelectorAll(site.postingLinks)) {
+        ids.add(site.linkId(a));
+        if (ids.size > 2) break;
+      }
+      ids.delete(null);
+      if (ids.size > 1) break; // 공고가 2개 이상 → 목록 영역이므로 더 올라가지 않음
+      if (ids.size === 1 && isCardSized(node)) best = node;
+      node = node.parentElement;
+    }
+    return best;
+  }
+
   // 사이트 선택자에 맞는 가장 바깥쪽 카드
   function siteCard(el) {
     if (!el?.closest) return null;
-    if (site.cardOf) return site.cardOf(el, isCardSized);
+    if (site.singlePostingCard) return singlePostingCard(el);
     let c = el.closest(site.cards);
     while (c) {
       const outer = c.parentElement && c.parentElement.closest(site.cards);

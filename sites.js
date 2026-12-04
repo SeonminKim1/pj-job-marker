@@ -3,7 +3,9 @@
 //
 // host:          location.hostname 에 대한 정규식
 // cards:         공고 카드(표시할 영역) CSS 선택자
-// cardOf(el):    (cards 대신) el 이 속한 공고 카드를 직접 찾는 함수. 카드 모양이 제각각인 사이트용
+// singlePostingCard: true 면 cards 대신 "공고(linkId) 하나만 담은 가장 바깥 상자"를 카드로 봄.
+//                카드 모양이 제각각이거나 클래스 이름이 자동 생성되는 사이트용 (linkId 필요)
+// linkId(a):     공고 링크 → 공고 id
 // 기업명(nameAttr / cardName / cardNameImgAlt)은 🔍 리뷰 검색과 목록 표시에 쓰임
 // nameAttr:      카드에 기업명이 속성으로 들어있는 경우 그 속성 이름 (가장 정확)
 // cardName:      카드 안에서 기업명이 적힌 요소 선택자 (배열이면 앞에서부터 우선)
@@ -70,23 +72,7 @@ window.JB_SITES = [
       const m = (a.getAttribute("href") || "").match(/rec_idx=(\d+)/);
       return m ? m[1] : null;
     },
-    cardOf(el, isCardSized) {
-      let node = el.nodeType === 1 ? el : el.parentElement;
-      let best = null;
-      for (let depth = 0; node && node !== document.body && depth < 15; depth++) {
-        const ids = new Set();
-        if (node.matches(this.postingLinks)) ids.add(this.recIdx(node));
-        for (const a of node.querySelectorAll(this.postingLinks)) {
-          ids.add(this.recIdx(a));
-          if (ids.size > 1) break;
-        }
-        ids.delete(null);
-        if (ids.size > 1) break;              // 공고가 2개 이상 → 목록 영역, 더 올라가지 않음
-        if (ids.size === 1 && isCardSized(node)) best = node;
-        node = node.parentElement;
-      }
-      return best;
-    },
+    singlePostingCard: true,
     cardName: [".corp_name a", ".company_nm a", ".corp_name", ".company_nm", ".corp", ".company_name"],
     cardNameImgAlt: true,
     posting(card) {
@@ -104,6 +90,35 @@ window.JB_SITES = [
       if (!/\/jobs\/(relay\/)?view/.test(location.pathname)) return null;
       const id = new URLSearchParams(location.search).get("rec_idx");
       return id ? `saramin:${id}` : null;
+    }
+  },
+  {
+    id: "remember",
+    host: /(^|\.)rememberapp\.co\.kr$/,
+    // 리멤버 커리어 카드 3종 (모두 a[href="/job/posting/123"] 안)
+    //   격자형: header > div(제목) + div(회사) / 슬라이드형: p(회사) + h3(제목) / 목록형: p(회사) + h4(제목)
+    // 클래스 이름이 자동 생성(sc-xxxx)이라 쓰지 않고, 공고 번호로 카드를 찾는다.
+    postingLinks: 'a[href*="/job/posting/"]',
+    singlePostingCard: true,
+    linkId(a) {
+      const m = (a.getAttribute("href") || "").match(/\/job\/posting\/(\d+)/);
+      return m ? `remember:${m[1]}` : null;
+    },
+    cardName: ["header > div:nth-child(2)", "p"],
+    cardNameImgAlt: false,
+    posting(card) {
+      const links = card.matches(this.postingLinks) ? [card] : [...card.querySelectorAll(this.postingLinks)];
+      const id = links.map((a) => this.linkId(a)).find(Boolean);
+      if (!id) return null;
+      const title =
+        ["header > div:first-child", "h3", "h4"].map((sel) => card.querySelector(sel)?.textContent.trim()).find(Boolean) ||
+        links.map((a) => a.textContent.trim()).sort((x, y) => y.length - x.length)[0] ||
+        "";
+      return { id, title: title.replace(/\s+/g, " ").trim(), url: `https://career.rememberapp.co.kr/job/posting/${id.split(":")[1]}` };
+    },
+    detailPostingId() {
+      const m = location.pathname.match(/\/job\/posting\/(\d+)/);
+      return m ? `remember:${m[1]}` : null;
     }
   }
 ];
