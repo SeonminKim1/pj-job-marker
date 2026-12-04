@@ -42,9 +42,19 @@ html[data-jb-mode="hide"] [data-jb-blocked] {
 }
 
 /* ---------- 관심 공고 ---------- */
-[data-jb-liked] {
-  outline: 3px solid #16a34a !important;
-  outline-offset: -3px !important;
+/* 테두리는 카드 위 별도 층(::before)에 그림 — 안쪽 요소 배경에 가려지지 않도록 */
+[data-jb-liked]::before,
+[data-jb-hold]::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 5 !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+}
+[data-jb-liked]::before {
+  border: 3px solid #16a34a !important;
 }
 
 [data-jb-liked]::after {
@@ -69,9 +79,8 @@ html[data-jb-mode="hide"] [data-jb-blocked] {
 }
 
 /* ---------- 고민 공고 ---------- */
-[data-jb-hold] {
-  outline: 3px dashed #f59e0b !important;
-  outline-offset: -3px !important;
+[data-jb-hold]::before {
+  border: 3px dashed #f59e0b !important;
 }
 
 [data-jb-hold]::after {

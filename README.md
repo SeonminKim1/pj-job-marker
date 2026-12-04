@@ -5,6 +5,29 @@
 
 지원 사이트: **원티드**, **잡플래닛**, **사람인**, **리멤버**
 
+## 미리보기
+
+> 사진 속 채용 사이트의 글자와 이미지는 흐리게 처리했습니다. 확장이 그리는 테두리, X, 배지, 버튼만 선명하게 보입니다.
+
+**원티드**: 관심(초록) · 고민(노랑) · 패스(X), 마우스를 올린 카드에 버튼 표시
+![원티드](docs/images/wanted-list.png)
+
+**공고 상세 페이지**: 표시한 공고를 열면 위쪽에 배너 표시
+![상세 배너](docs/images/wanted-detail.png)
+
+**사람인**
+![사람인](docs/images/saramin-search.png)
+
+**잡플래닛**
+![잡플래닛](docs/images/jobplanet-list.png)
+
+**리멤버**
+![리멤버](docs/images/remember-list.png)
+
+**공고 메모장 (팝업)**: 표시한 공고 목록, 누르면 상세 페이지로 이동 (예시 데이터)
+
+<img src="docs/images/popup.png" width="340" alt="공고 메모장">
+
 ## 설치
 
 1. 저장소를 내려받습니다: `git clone https://github.com/SeonminKim1/pj-job-marker.git`
