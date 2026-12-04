@@ -12,8 +12,17 @@
 **원티드**: 관심(초록) · 고민(노랑) · 패스(X), 마우스를 올린 카드에 버튼 표시
 ![원티드](docs/images/wanted-list.png)
 
+**공고 상세 페이지**: 표시한 공고를 열면 위쪽에 배너 표시
+![상세 배너](docs/images/wanted-detail.png)
+
+**사람인**
+![사람인](docs/images/saramin-search.png)
+
 **잡플래닛**
 ![잡플래닛](docs/images/jobplanet-list.png)
+
+**리멤버**
+![리멤버](docs/images/remember-list.png)
 
 **공고 메모장 (팝업)**: 표시한 공고 목록, 누르면 상세 페이지로 이동 (예시 데이터)
 
