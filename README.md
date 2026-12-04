@@ -1,6 +1,6 @@
 # pj-job-marker
 
-채용공고에 **♥ 관심 · 🤔 고민 · ✕ 패스**를 클릭 한 번으로 표시하는 크롬 확장입니다.
+채용공고에 **♥ 관심 · 🤔 고민 · ✕ 패스**를 클릭 한 번으로 표시하는 크롬 확장 프로그램입니다.
 한 번 표시한 공고는 다시 볼 때 자동으로 표시되어 있어서, 이미 걸러낸 공고를 또 읽지 않아도 됩니다.
 
 지원 사이트: **원티드**, **잡플래닛**, **사람인**, **리멤버**
@@ -9,24 +9,26 @@
 
 > 사진 속 채용 사이트의 글자와 이미지는 흐리게 처리했습니다. 확장이 그리는 테두리, X, 배지, 버튼만 선명하게 보입니다.
 
-**원티드**: 관심(초록) · 고민(노랑) · 패스(X), 마우스를 올린 카드에 버튼 표시
-![원티드](docs/images/wanted-list.png)
+관심(초록) · 고민(노랑) · 패스(X), 마우스를 올린 카드에는 버튼이 뜹니다.
 
-**공고 상세 페이지**: 표시한 공고를 열면 위쪽에 배너 표시
-![상세 배너](docs/images/wanted-detail.png)
+<table>
+  <tr>
+    <td width="50%" align="center"><b>원티드</b><br><img src="docs/images/wanted-list.png" width="100%" alt="원티드"></td>
+    <td width="50%" align="center"><b>잡플래닛</b><br><img src="docs/images/jobplanet-list.png" width="100%" alt="잡플래닛"></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><b>리멤버</b><br><img src="docs/images/remember-list.png" width="100%" alt="리멤버"></td>
+    <td width="50%" align="center"><b>사람인</b><br><img src="docs/images/saramin-search.png" width="100%" alt="사람인"></td>
+  </tr>
+</table>
 
-**사람인**
-![사람인](docs/images/saramin-search.png)
+**공고 상세 페이지**: 표시한 공고를 열면 위쪽에 배너가 뜹니다.
 
-**잡플래닛**
-![잡플래닛](docs/images/jobplanet-list.png)
+<img src="docs/images/wanted-detail.png" width="600" alt="상세 배너">
 
-**리멤버**
-![리멤버](docs/images/remember-list.png)
+**공고 메모장 (팝업)**: 표시한 공고 목록이며, 누르면 상세 페이지로 이동합니다 (예시 데이터).
 
-**공고 메모장 (팝업)**: 표시한 공고 목록, 누르면 상세 페이지로 이동 (예시 데이터)
-
-<img src="docs/images/popup.png" width="340" alt="공고 메모장">
+<img src="docs/images/popup.png" width="260" alt="공고 메모장">
 
 ## 설치
 
@@ -39,7 +41,7 @@
 ## 사용법
 
 - **표시하기**: 공고 카드에 마우스를 올리면 `[♥ 관심] [🤔 고민] [✕ 패스] [🔍 리뷰]` 버튼이 뜹니다.
-- **🔍 리뷰**: 그 기업을 잡플래닛에서 검색한 새 탭이 열립니다.
+- **🔍 리뷰**: 그 기업을 **잡플래닛**에서 검색한 새 탭이 열립니다.
 - **공고 메모장**: 확장 아이콘을 누르면 표시한 공고 목록이 나옵니다. 공고를 누르면 상세 페이지가 새 탭으로 열립니다.
 - **패스한 공고**: 메모장에서 X 표시와 숨기기 중에 고를 수 있습니다.
 - **백업 / 복원**: 메모장의 백업 / 복원에서 다른 PC로 옮길 수 있습니다.
