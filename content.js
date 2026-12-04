@@ -265,8 +265,8 @@
       }
     }
     if (site.cardNameImgAlt) {
-      const img = card.querySelector("img[alt]");
-      if (img && img.alt.trim()) return img.alt.trim();
+      const img = [...card.querySelectorAll("img[alt]")].find((i) => i.alt.trim());
+      if (img && img.alt.trim()) return img.alt.replace(/\s*로고$/, "").trim(); // "OO 로고" → "OO"
     }
     return "";
   }

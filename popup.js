@@ -7,7 +7,7 @@ const TYPES = {
   hold: { icon: "🤔", label: "고민" },
   block: { icon: "✕", label: "패스" }
 };
-const SITE_NAMES = { wanted: "원티드", jobkorea: "잡코리아", jobplanet: "잡플래닛", saramin: "사람인", remember: "리멤버" };
+const SITE_NAMES = { wanted: "원티드", jobkorea: "잡코리아", jobplanet: "잡플래닛", saramin: "사람인", remember: "리멤버", groupby: "그룹바이" };
 const typeOf = (x) => (x.type === "like" || x.type === "hold" ? x.type : "block");
 
 function reviewQuery(name) {

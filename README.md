@@ -3,7 +3,7 @@
 채용공고에 **♥ 관심 · 🤔 고민 · ✕ 패스**를 클릭 한 번으로 표시하는 크롬 확장 프로그램입니다.
 한 번 표시한 공고는 다시 볼 때 자동으로 표시되어 있어서, 이미 걸러낸 공고를 또 읽지 않아도 됩니다.
 
-지원 사이트: **원티드**, **잡플래닛**, **사람인**, **리멤버**
+지원 사이트: **원티드**, **잡플래닛**, **사람인**, **리멤버**, **그룹바이**
 
 ## 미리보기
 
@@ -13,11 +13,15 @@
 
 <table>
   <tr>
+    <td width="50%" align="center"><b>버튼 (확대)</b><br><img src="docs/images/buttons.png" width="100%" alt="버튼 확대"></td>
     <td width="50%" align="center"><b>원티드</b><br><img src="docs/images/wanted-list.png" width="100%" alt="원티드"></td>
-    <td width="50%" align="center"><b>잡플래닛</b><br><img src="docs/images/jobplanet-list.png" width="100%" alt="잡플래닛"></td>
   </tr>
   <tr>
+    <td width="50%" align="center"><b>잡플래닛</b><br><img src="docs/images/jobplanet-list.png" width="100%" alt="잡플래닛"></td>
     <td width="50%" align="center"><b>리멤버</b><br><img src="docs/images/remember-list.png" width="100%" alt="리멤버"></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><b>그룹바이</b><br><img src="docs/images/groupby-list.png" width="100%" alt="그룹바이"></td>
     <td width="50%" align="center"><b>사람인</b><br><img src="docs/images/saramin-search.png" width="100%" alt="사람인"></td>
   </tr>
 </table>
@@ -53,4 +57,4 @@
 1. `sites.js`에 공고 카드 선택자와 공고 정보(ID·제목·링크)를 뽑는 함수를 추가합니다.
 2. `manifest.json`의 `matches`에 그 사이트 도메인을 추가합니다.
 
-기존 설정을 참고하면 됩니다. 카드 모양이 제각각이거나 클래스 이름이 자동 생성되는 사이트는 사람인·리멤버처럼 `singlePostingCard: true`와 `linkId`를 쓰면 됩니다.
+기존 설정을 참고하면 됩니다. 카드 모양이 제각각이거나 클래스 이름이 자동 생성되는 사이트는 사람인·리멤버·그룹바이처럼 `singlePostingCard: true`와 `linkId`를 쓰면 됩니다.

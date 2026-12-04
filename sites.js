@@ -120,5 +120,41 @@ window.JB_SITES = [
       const m = location.pathname.match(/\/job\/posting\/(\d+)/);
       return m ? `remember:${m[1]}` : null;
     }
+  },
+  {
+    id: "groupby",
+    host: /(^|\.)groupby\.kr$/,
+    // 그룹바이: 카드 = 공고 링크(/positions/123) + 회사 정보(/startups/45) + 이미지 묶음
+    // 클래스 이름이 자동 생성(sc-xxxx)이라 공고 번호로 카드를 찾는다.
+    postingLinks: 'a[href*="/positions/"]',
+    singlePostingCard: true,
+    linkId(a) {
+      const m = (a.getAttribute("href") || "").match(/\/positions\/(\d+)/);
+      return m ? `groupby:${m[1]}` : null;
+    },
+    cardName: ['a[href*="/startups/"] span'],
+    cardNameImgAlt: true, // "레브잇 로고" → "레브잇"
+    posting(card) {
+      const links = (card.matches(this.postingLinks) ? [card] : [...card.querySelectorAll(this.postingLinks)]).filter((a) => this.linkId(a));
+      if (!links.length) return null;
+      const id = this.linkId(links[0]);
+      // 카드마다 제목 위치가 달라서(목록: 첫 줄, 홈: 4번째 줄) 글자가 가장 큰 줄을 제목으로 본다.
+      // noscript 안의 이미지 코드는 제외
+      let title = "";
+      let best = -1;
+      for (const el of links[0].querySelectorAll("span, div, p, h1, h2, h3, h4, strong")) {
+        if (el.closest("noscript") || [...el.children].some((c) => c.tagName !== "BR" && c.tagName !== "NOSCRIPT")) continue;
+        const text = el.textContent.trim();
+        if (text.length < 2) continue;
+        const cs = getComputedStyle(el);
+        const score = parseFloat(cs.fontSize) * 1000 + parseInt(cs.fontWeight || "400", 10);
+        if (score > best) { best = score; title = text; }
+      }
+      return { id, title: title.replace(/\s+/g, " ").trim(), url: `https://groupby.kr/positions/${id.split(":")[1]}` };
+    },
+    detailPostingId() {
+      const m = location.pathname.match(/^\/positions\/(\d+)/);
+      return m ? `groupby:${m[1]}` : null;
+    }
   }
 ];
