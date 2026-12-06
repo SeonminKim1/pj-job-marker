@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "채용공고 관심/고민/패스",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "채용공고마다 관심·고민·패스를 표시하고, 잡플래닛 리뷰를 바로 검색합니다.",
   "permissions": [
     "storage"
@@ -28,6 +28,16 @@
       ],
       "run_at": "document_idle",
       "all_frames": true
+    },
+    {
+      "matches": [
+        "https://*.jobplanet.co.kr/*"
+      ],
+      "js": [
+        "jobplanet-main.js"
+      ],
+      "run_at": "document_idle",
+      "world": "MAIN"
     }
   ]
 }

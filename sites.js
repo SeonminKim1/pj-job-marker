@@ -43,11 +43,20 @@ window.JB_SITES = [
     host: /(^|\.)jobplanet\.co\.kr$/,
     // 공고 카드 = 잡코리아/잡플래닛 공고로 가는 링크 전체
     // 기업명은 카드 안 첫 번째 span.jds-h4 (로고 img alt 에도 있음), 공고명은 h3
-    cards: 'a[href*="jobkorea.co.kr/Recruit/GI_Read"], a[href*="posting_ids"], a[href*="job_postings"]',
+    // [data-jb-pid]: 공고 상세 화면 사이드바 카드 (jobplanet-main.js 가 공고 번호를 적어 둠)
+    cards: 'a[href*="jobkorea.co.kr/Recruit/GI_Read"], a[href*="posting_ids"], a[href*="job_postings"], [data-jb-pid]',
     cardName: "span.jds-h4",
     cardNameImgAlt: true,
-    postingLinks: 'a[href*="jobkorea.co.kr/Recruit/GI_Read"], a[href*="posting_ids"], a[href*="job_postings"]',
+    postingLinks: 'a[href*="jobkorea.co.kr/Recruit/GI_Read"], a[href*="posting_ids"], a[href*="job_postings"], [data-jb-pid]',
     posting(card) {
+      const pid = card.getAttribute("data-jb-pid");
+      if (pid) {
+        return {
+          id: `jobplanet:${pid}`,
+          title: card.querySelector("h3")?.textContent.trim() || "",
+          url: `https://www.jobplanet.co.kr/job/search?posting_ids%5B%5D=${pid}`
+        };
+      }
       const a = card.matches("a[href]") ? card : card.querySelector(this.postingLinks);
       const href = a?.href || "";
       let id = null;
