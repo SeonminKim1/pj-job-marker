@@ -13,6 +13,7 @@
 // postingLinks:  공고 링크 선택자 (공고 단위 표시용)
 // posting(card): 카드에서 공고 정보 { id, title, url } 를 뽑는 함수
 // detailPostingId(): 지금 페이지가 공고 상세라면 그 공고 id
+// pageCompany(): 카드 안에 기업명이 없을 때 페이지에서 읽는 기업명 (기업 채용 페이지 등)
 window.JB_SITES = [
   {
     id: "wanted",
@@ -65,6 +66,48 @@ window.JB_SITES = [
       else if ((m = decodeURIComponent(href).match(/posting_ids\[\]=(\d+)/) || href.match(/job_postings\/(\d+)/))) id = `jobplanet:${m[1]}`;
       if (!id) return null;
       return { id, title: card.querySelector("h3")?.textContent.trim() || "", url: href };
+    }
+  },
+  {
+    id: "jobkorea",
+    host: /(^|\.)jobkorea\.co\.kr$/,
+    // 잡코리아는 페이지마다 카드 모양이 다르다.
+    //   채용정보 목록: tr[data-gno] / 검색 결과: CardJob / 기업 채용 페이지: div.list-item[data-gno]
+    // 위 카드가 없으면 "공고(GI_Read) 하나만 담은 가장 바깥 상자"를 카드로 본다.
+    // 공고 id 는 잡플래닛 목록(잡코리아 공고 링크)과 같은 jobkorea:번호 라서 표시가 공유된다.
+    cards: 'tr[data-gno], [data-sentry-component="CardJob"], div.list-item[data-gno]',
+    postingLinks: 'a[href*="GI_Read/"]',
+    singlePostingCard: true,
+    linkId(a) {
+      const id = this.gno(a);
+      return id ? `jobkorea:${id}` : null;
+    },
+    gno(a) {
+      const m = (a.getAttribute("href") || "").match(/GI_Read\/(\d+)/i);
+      return m ? m[1] : null;
+    },
+    // 목록: td.tplCo / 검색 결과: 제목 아래 회색 글자 (로고 없는 광고 카드 포함)
+    cardName: ["td.tplCo a", ".tplCo", "a > span.truncate.text-gray700", 'a[href*="Co_Read"]'],
+    cardNameImgAlt: true, // 위에서 못 찾으면 로고 alt: "㈜티빙 로고" → "㈜티빙"
+    pageCompany() {
+      // 기업 채용 페이지 제목: "㈜아이티센클로잇 채용 - 2026년 진행 중인 공고 총 3건 | 잡코리아"
+      if (!/\/Co_Read\//i.test(location.pathname)) return "";
+      const m = document.title.match(/^(.+?)\s*채용\s*-/);
+      return m ? m[1].trim() : "";
+    },
+    posting(card) {
+      const links = (card.matches(this.postingLinks) ? [card] : [...card.querySelectorAll(this.postingLinks)]).filter((a) => this.gno(a));
+      if (!links.length) return null;
+      const id = this.gno(links[0]);
+      const title =
+        card.querySelector('.tplTit strong a, [data-sentry-component="Title"], dt.tit, strong a')?.textContent.trim() ||
+        links.map((a) => a.textContent.trim()).sort((x, y) => y.length - x.length)[0] ||
+        "";
+      return { id: `jobkorea:${id}`, title: title.replace(/\s+/g, " ").trim(), url: `https://www.jobkorea.co.kr/Recruit/GI_Read/${id}` };
+    },
+    detailPostingId() {
+      const m = location.pathname.match(/\/GI_Read\/(\d+)/i);
+      return m ? `jobkorea:${m[1]}` : null;
     }
   },
   {

@@ -201,3 +201,17 @@ html[data-jb-mode="hide"] [data-jb-blocked] {
   font-weight: 700;
 }
 
+/* ---------- 표의 한 줄(tr)이 카드인 경우 (잡코리아 채용정보 목록) ----------
+   tr 에 ::before 를 넣으면 첫 번째 칸 자리를 차지해 칸이 밀리므로, 테두리는 outline 으로 그림 */
+tr[data-jb-liked]::before,
+tr[data-jb-hold]::before {
+  content: none !important;
+}
+tr[data-jb-liked] {
+  outline: 3px solid #16a34a !important;
+  outline-offset: -3px !important;
+}
+tr[data-jb-hold] {
+  outline: 3px dashed #f59e0b !important;
+  outline-offset: -3px !important;
+}

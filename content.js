@@ -57,7 +57,11 @@
   // 사이트 선택자에 맞는 가장 바깥쪽 카드
   function siteCard(el) {
     if (!el?.closest) return null;
-    if (site.singlePostingCard) return singlePostingCard(el);
+    if (site.singlePostingCard) {
+      // cards 가 있으면 그 카드를 먼저 쓰고, 없을 때만 공고 하나짜리 상자를 찾음
+      const c = site.cards && el.closest(site.cards);
+      return c && isCardSized(c) ? c : singlePostingCard(el);
+    }
     let c = el.closest(site.cards);
     while (c) {
       const outer = c.parentElement && c.parentElement.closest(site.cards);
@@ -296,6 +300,7 @@
       const img = [...card.querySelectorAll("img[alt]")].find((i) => i.alt.trim());
       if (img && img.alt.trim()) return img.alt.replace(/\s*로고$/, "").trim(); // "OO 로고" → "OO"
     }
+    if (site.pageCompany) return site.pageCompany() || "";
     return "";
   }
 
