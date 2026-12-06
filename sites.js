@@ -88,9 +88,10 @@ window.JB_SITES = [
       const links = card.matches(this.postingLinks) ? [card] : [...card.querySelectorAll(this.postingLinks)];
       const id = links.map((a) => this.recIdx(a)).find(Boolean);
       if (!id) return null;
+      // "홈페이지 지원" 같은 지원 버튼 링크의 title 은 제외
       const title =
-        links.find((a) => a.title)?.title ||
-        card.querySelector(".job_tit, strong.tit, .tit")?.textContent.trim() ||
+        card.querySelector(".job_tit a, .job_tit, strong.tit, .tit")?.textContent.trim() ||
+        links.find((a) => a.title && !/지원$/.test(a.title.trim()))?.title ||
         links.map((a) => a.textContent.trim()).sort((x, y) => y.length - x.length)[0] ||
         "";
       return { id: `saramin:${id}`, title: title.replace(/\s+/g, " ").trim(), url: `https://www.saramin.co.kr/zf_user/jobs/relay/view?rec_idx=${id}` };

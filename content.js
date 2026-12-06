@@ -14,12 +14,20 @@
   const site = (window.JB_SITES || []).find((s) => s.host.test(location.hostname)) || null;
   if (!site) return;
   const store = chrome.storage.local;
-  const DEFAULTS = { postings: [], enabled: true, mode: "mark" };
+  const DEFAULTS = { postings: [], companies: [], enabled: true, mode: "mark" };
 
   let postings = new Map(); // 공고 id -> { id, title, company, url, memo, type }
+  let companies = new Map(); // 기업 키 -> { name, addedAt }  (이 기업 공고는 모두 패스)
   let enabled = true;
   let lastUrl = location.href;
   let bannerSeen = new Set();
+
+  // "(주)코드잇", "코드잇 주식회사", "코드잇" 을 같은 기업으로 보기 위한 키
+  function companyKey(name) {
+    return (name || "").replace(/\([^)]*\)|㈜|주식회사|유한회사/g, "").replace(/\s+/g, "").toLowerCase();
+  }
+  const companyOf = (card) => companies.get(companyKey(cardCompanyName(card)));
+  const COMPANY_MARK = (c) => ({ type: "block", memo: "", label: "기업 패스", company: c.name });
 
   // ---------- 카드 찾기 ----------
   function isCardSized(el) {
@@ -61,6 +69,7 @@
 
   // ---------- 표시 ----------
   function labelOf(p) {
+    if (p.label) return p.label;
     const t = TYPES[typeOf(p.type)].label;
     return p.memo ? `${t} — ${p.memo}` : t;
   }
@@ -122,15 +131,17 @@
       document.getElementById("jb-banners")?.remove();
       bannerSeen = new Set();
     }
-    if (!enabled || !document.body || !postings.size) return;
+    if (!enabled || !document.body || (!postings.size && !companies.size)) return;
 
     document.querySelectorAll(site.postingLinks).forEach((a) => {
       // 링크만으로 공고 id를 알 수 있으면, 표시 안 한 공고는 카드 찾기를 건너뜀 (성능)
-      if (site.linkId && !postings.has(site.linkId(a)) && !a.closest("[data-jb-sig]")) return;
+      // 기업 패스가 있으면 기업명을 봐야 하므로 건너뛰지 않음
+      if (!companies.size && site.linkId && !postings.has(site.linkId(a)) && !a.closest("[data-jb-sig]")) return;
       const card = siteCard(a);
       if (!card) return;
       const info = site.posting(card);
-      const p = info && postings.get(info.id);
+      const c = companies.size ? companyOf(card) : null;
+      const p = c ? COMPANY_MARK(c) : info && postings.get(info.id); // 기업 패스가 개별 표시보다 우선
       if (p) mark(card, p);
       else if (card.hasAttribute("data-jb-sig")) clearMark(card); // 무한스크롤로 카드가 재사용된 경우
     });
@@ -153,6 +164,10 @@
     postings = new Map();
     for (const p of data.postings || []) {
       if (p && p.id) postings.set(p.id, { ...p, type: typeOf(p.type) });
+    }
+    companies = new Map();
+    for (const c of data.companies || []) {
+      if (c && c.name) companies.set(companyKey(c.name), c);
     }
     enabled = data.enabled !== false;
     document.documentElement.setAttribute("data-jb-mode", data.mode === "hide" ? "hide" : "mark");
@@ -188,17 +203,30 @@
   }
 
   // ---------- 저장 (클릭 한 번) ----------
-  function savePostings(mutator, message) {
+  function saveList(key, mutator, message) {
     if (!alive()) return needReload();
-    store.get({ postings: [] }, ({ postings: list }) => {
+    store.get({ [key]: [] }, (data) => {
+      const list = data[key];
       const before = JSON.parse(JSON.stringify(list));
-      store.set({ postings: mutator(list) }, () => {
+      store.set({ [key]: mutator(list) }, () => {
         toast(message, () => {
           if (!alive()) return needReload();
-          store.set({ postings: before });
+          store.set({ [key]: before });
         });
       });
     });
+  }
+  const savePostings = (mutator, message) => saveList("postings", mutator, message);
+
+  function blockCompany(name) {
+    saveList("companies", (list) => {
+      if (!list.some((c) => companyKey(c.name) === companyKey(name))) list.push({ name, addedAt: Date.now() });
+      return list;
+    }, `✕ 기업 전체 패스 — ${name}`);
+  }
+
+  function unblockCompany(name) {
+    saveList("companies", (list) => list.filter((c) => companyKey(c.name) !== companyKey(name)), `기업 패스를 풀었어요 — ${name}`);
   }
 
   function setPosting(info, company, type) {
@@ -313,12 +341,19 @@
     }
     toolsCard = card;
     tools.textContent = "";
-    const current = postings.get(post.id)?.type;
-    for (const type of TYPE_ORDER) {
-      if (type === current) continue;
-      tools.appendChild(makeButton(`${TYPES[type].icon} ${TYPES[type].label}`, TYPES[type].cls, `이 공고를 ${TYPES[type].label}(으)로 표시`, () => setPosting(post, company, type)));
+    const blockedCompany = company && companies.get(companyKey(company));
+    if (blockedCompany) {
+      // 기업 전체 패스 중인 카드: 기업 패스 해제만 보여줌
+      tools.appendChild(makeButton("기업 패스 해제", "jb-u", `${blockedCompany.name} 의 공고 표시를 모두 풀기`, () => unblockCompany(blockedCompany.name)));
+    } else {
+      const current = postings.get(post.id)?.type;
+      for (const type of TYPE_ORDER) {
+        if (type === current) continue;
+        tools.appendChild(makeButton(`${TYPES[type].icon} ${TYPES[type].label}`, TYPES[type].cls, `이 공고를 ${TYPES[type].label}(으)로 표시`, () => setPosting(post, company, type)));
+      }
+      if (current) tools.appendChild(makeButton("해제", "jb-u", "표시 지우기", () => clearPosting(post)));
+      if (company) tools.appendChild(makeButton("✕ 기업 전체", "jb-c", `${company} 의 공고를 모두 패스`, () => blockCompany(company)));
     }
-    if (current) tools.appendChild(makeButton("해제", "jb-u", "표시 지우기", () => clearPosting(post)));
     if (company) tools.appendChild(makeButton("🔍 리뷰", "jb-r", `잡플래닛에서 ${company} 리뷰 검색`, () => openReview(company)));
     tools.title = [company, post.title].filter(Boolean).join(" · ");
     tools.style.display = "flex";

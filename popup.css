@@ -111,3 +111,4 @@ li a.open {
 li a.open .title { color: #1d4ed8; font-weight: 600; }
 li a.open:hover { background: #eff6ff; }
 li a.open:hover .title { text-decoration: underline; }
+li .title-plain { font-weight: 600; }

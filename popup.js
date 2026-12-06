@@ -1,7 +1,7 @@
 const $ = (s) => document.querySelector(s);
 const store = chrome.storage.local;
 
-const DEFAULTS = { postings: [], enabled: true, mode: "mark" };
+const DEFAULTS = { postings: [], companies: [], enabled: true, mode: "mark" };
 const TYPES = {
   like: { icon: "♥", label: "관심" },
   hold: { icon: "🤔", label: "고민" },
@@ -53,7 +53,19 @@ function postingItem(p) {
   return li;
 }
 
-function render({ postings, enabled, mode }) {
+function companyItem(c) {
+  const li = el("li");
+  const text = el("div", "text");
+  text.appendChild(el("div", "title-plain", c.name));
+  text.appendChild(el("div", "memo", "이 기업 공고는 모두 패스"));
+  const review = iconButton("🔍", "잡플래닛 리뷰 검색", () =>
+    chrome.tabs.create({ url: `https://www.jobplanet.co.kr/search?query=${encodeURIComponent(reviewQuery(c.name))}` }));
+  const del = iconButton("🗑", "기업 패스 풀기", () => removeCompany(c.name));
+  li.append(text, review, del);
+  return li;
+}
+
+function render({ postings, companies, enabled, mode }) {
   $("#enabled").checked = enabled;
   document.querySelectorAll('input[name="mode"]').forEach((r) => (r.checked = r.value === mode));
   const box = $("#lists");
@@ -67,7 +79,14 @@ function render({ postings, enabled, mode }) {
     group.forEach((p) => ul.appendChild(postingItem(p)));
     box.append(h, ul);
   }
-  $("#empty").style.display = postings.length ? "none" : "block";
+  if (companies.length) {
+    const h = el("h2", "block-h", "✕ 패스한 기업 ");
+    h.appendChild(el("span", "", String(companies.length)));
+    const ul = el("ul");
+    [...companies].sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0)).forEach((c) => ul.appendChild(companyItem(c)));
+    box.append(h, ul);
+  }
+  $("#empty").style.display = postings.length || companies.length ? "none" : "block";
 }
 
 function load() {
@@ -87,6 +106,12 @@ function remove(id) {
   });
 }
 
+function removeCompany(name) {
+  store.get({ companies: [] }, ({ companies }) => {
+    store.set({ companies: companies.filter((c) => c.name !== name) }, load);
+  });
+}
+
 $("#enabled").addEventListener("change", (e) => store.set({ enabled: e.target.checked }));
 document.querySelectorAll('input[name="mode"]').forEach((r) =>
   r.addEventListener("change", () => store.set({ mode: r.value }))
@@ -103,21 +128,23 @@ $("#import").addEventListener("click", () => {
     return;
   }
   const incoming = (parsed.postings || []).filter((p) => p && p.id);
-  store.get({ postings: [] }, ({ postings }) => {
+  const incomingCompanies = (parsed.companies || []).filter((c) => c && c.name);
+  store.get({ postings: [], companies: [] }, ({ postings, companies }) => {
+    for (const c of incomingCompanies) if (!companies.some((x) => x.name === c.name)) companies.push(c);
     const byId = new Map(postings.map((p) => [p.id, p]));
     for (const it of incoming) {
       const entry = { ...it, type: TYPES[it.type] ? it.type : "block" };
       if (byId.has(it.id)) Object.assign(byId.get(it.id), entry);
       else { postings.push(entry); byId.set(it.id, entry); }
     }
-    store.set({ postings }, load);
+    store.set({ postings, companies }, load);
   });
   $("#bulk").value = "";
 });
 
 $("#export").addEventListener("click", () => {
-  store.get({ postings: [] }, ({ postings }) => {
-    const json = JSON.stringify({ postings }, null, 2);
+  store.get({ postings: [], companies: [] }, ({ postings, companies }) => {
+    const json = JSON.stringify({ postings, companies }, null, 2);
     $("#bulk").value = json;
     navigator.clipboard.writeText(json).catch(() => {});
     $("#export").textContent = "복사됨!";

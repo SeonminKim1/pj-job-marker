@@ -1,3 +1,9 @@
+/* 표시한 카드를 독립된 층으로 만들어, X·테두리(z-index)가 카드 안에서만 겹치게 함
+   (없으면 스크롤할 때 사이트의 고정 헤더·필터 위로 X 가 올라옴) */
+[data-jb-sig] {
+  isolation: isolate !important;
+}
+
 [data-jb-static] {
   position: relative !important;
 }
@@ -166,6 +172,8 @@ html[data-jb-mode="hide"] [data-jb-blocked] {
 #jb-tools .jb-l:hover { background: #16a34a; }
 #jb-tools .jb-h:hover { background: #d97706; }
 #jb-tools .jb-u:hover { background: #4b5563; }
+#jb-tools .jb-c { margin-left: 2px; border-left: 1px solid rgba(255, 255, 255, 0.2); border-radius: 0 4px 4px 0; }
+#jb-tools .jb-c:hover { background: #7f1d1d; }
 #jb-tools .jb-r { margin-left: 2px; border-left: 1px solid rgba(255, 255, 255, 0.2); border-radius: 0 4px 4px 0; }
 #jb-tools .jb-r:hover { background: #2563eb; }
 
@@ -192,3 +200,4 @@ html[data-jb-mode="hide"] [data-jb-blocked] {
   color: #93c5fd;
   font-weight: 700;
 }
+
