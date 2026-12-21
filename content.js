@@ -5,9 +5,9 @@
   const MARKED = "[data-jb-blocked], [data-jb-liked], [data-jb-hold], [data-jb-rejected]";
   const EXTRA_ATTRS = ["data-jb-label", "data-jb-static", "data-jb-flow", "data-jb-sig"];
   const TYPES = {
-    like:  { label: "관심", icon: "♥",  cls: "jb-l", banner: "♥ 관심 표시한 공고예요" },
+    like:  { label: "관심", icon: "💚", cls: "jb-l", banner: "💚 관심 표시한 공고예요" },
     hold:  { label: "고민", icon: "🤔", cls: "jb-h", banner: "🤔 고민 중인 공고예요" },
-    block: { label: "패스", icon: "✕",  cls: "jb-b", banner: "✕ 패스한 공고예요" },
+    block: { label: "패스", icon: "🙅", cls: "jb-b", banner: "🙅 패스한 공고예요" },
     reject: { label: "탈락", icon: "💔", cls: "jb-x", banner: "💔 탈락한 공고예요" }
   };
   const TYPE_ORDER = ["like", "hold", "block", "reject"];
@@ -141,6 +141,7 @@
       document.getElementById("jb-banners")?.remove();
       bannerSeen = new Set();
     }
+    updatePageReview();
     if (!enabled || !document.body || (!postings.size && !companies.size)) return;
 
     document.querySelectorAll(site.postingLinks).forEach((a) => {
@@ -232,7 +233,7 @@
     saveList("companies", (list) => {
       if (!list.some((c) => companyKey(c.name) === companyKey(name))) list.push({ name, addedAt: Date.now() });
       return list;
-    }, `✕ 기업 전체 패스 — ${name}`);
+    }, `🙅 기업 패스 — ${name}`);
   }
 
   function unblockCompany(name) {
@@ -262,6 +263,25 @@
   function openReview(name) {
     const url = `https://www.jobplanet.co.kr/search?query=${encodeURIComponent(searchName(name))}`;
     window.open(url, "_blank", "noopener");
+  }
+
+  // 기업 페이지(공고 카드가 없을 수도 있음)에서는 화면 왼쪽 아래에 리뷰 버튼을 고정으로 띄운다 (오른쪽 아래는 사이트 상담 버튼과 겹침)
+  function updatePageReview() {
+    if (window.top !== window) return;
+    const company = enabled && document.body && site.pageCompany ? site.pageCompany() : "";
+    let b = document.getElementById("jb-page-review");
+    if (!company) return b?.remove();
+    if (b?.dataset.company === company) return;
+    if (!b) {
+      b = document.createElement("button");
+      b.id = "jb-page-review";
+      b.className = "jb-ui";
+      b.addEventListener("click", () => openReview(b.dataset.company));
+      document.documentElement.appendChild(b);
+    }
+    b.dataset.company = company;
+    b.textContent = `🔍 ${searchName(company)} 리뷰`;
+    b.title = `잡플래닛에서 ${company} 리뷰 검색`;
   }
 
   // ---------- 토스트 ----------
@@ -316,9 +336,20 @@
 
   function makeButton(label, cls, title, onClick) {
     const b = document.createElement("button");
-    b.textContent = label;
+    // "💚 관심" → 아이콘 / 글자를 나눠 둠 (좁은 카드에선 글자를 숨기고 아이콘만)
+    const i = label.indexOf(" ");
+    const ic = document.createElement("span");
+    ic.className = "jb-ic";
+    ic.textContent = i > 0 ? label.slice(0, i) : label;
+    b.appendChild(ic);
+    if (i > 0) {
+      const lb = document.createElement("span");
+      lb.className = "jb-lb";
+      lb.textContent = label.slice(i + 1);
+      b.appendChild(lb);
+    }
     b.className = cls;
-    if (title) b.title = title;
+    b.title = title ? `${title}` : label;
     b.addEventListener("click", (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -338,7 +369,18 @@
     const r = toolsCard.getBoundingClientRect();
     if (r.bottom < 0 || r.top > innerHeight) return hideTools();
     tools.style.top = `${Math.max(4, r.top + 6)}px`;
-    tools.style.left = `${r.left + 6}px`;
+    // 오른쪽 끝 카드에서 버튼바가 화면 밖으로 잘리지 않게
+    tools.style.left = `${Math.max(4, Math.min(r.left + 6, innerWidth - tools.offsetWidth - 8))}px`;
+  }
+
+  // 카드 폭의 85% 를 넘으면 단계적으로 줄임: 1) 기업 패스·리뷰 글자 숨김 2) 모든 글자 숨김(아이콘만)
+  function fitTools() {
+    const max = toolsCard.getBoundingClientRect().width * 0.85;
+    tools.classList.remove("jb-fit1", "jb-fit2");
+    if (tools.offsetWidth <= max) return;
+    tools.classList.add("jb-fit1");
+    if (tools.offsetWidth <= max) return;
+    tools.classList.add("jb-fit2");
   }
 
   function showTools(card) {
@@ -354,21 +396,34 @@
     toolsCard = card;
     tools.textContent = "";
     const blockedCompany = company && companies.get(companyKey(company));
+    const sep = () => { const d = document.createElement("span"); d.className = "jb-sep"; tools.appendChild(d); };
     if (blockedCompany) {
-      // 기업 전체 패스 중인 카드: 기업 패스 해제만 보여줌
-      tools.appendChild(makeButton("기업 패스 해제", "jb-u", `${blockedCompany.name} 의 공고 표시를 모두 풀기`, () => unblockCompany(blockedCompany.name)));
+      // 기업 패스 중인 카드: 기업 패스 해제만 보여줌
+      tools.appendChild(makeButton("🙅 기업 패스 해제", "jb-c jb-on", `${blockedCompany.name} 의 공고 표시를 모두 풀기`, () => unblockCompany(blockedCompany.name)));
     } else {
+      // 상태 4개는 항상 보이고, 지금 상태는 진하게. 진한 버튼을 다시 누르면 해제
       const current = postings.get(post.id)?.type;
       for (const type of TYPE_ORDER) {
-        if (type === current) continue;
-        tools.appendChild(makeButton(`${TYPES[type].icon} ${TYPES[type].label}`, TYPES[type].cls, `이 공고를 ${TYPES[type].label}(으)로 표시`, () => setPosting(post, company, type)));
+        const on = type === current;
+        tools.appendChild(makeButton(
+          `${TYPES[type].icon} ${TYPES[type].label}`,
+          `${TYPES[type].cls}${on ? " jb-on" : ""}`,
+          on ? `${TYPES[type].label} 표시 해제` : `이 공고를 ${TYPES[type].label}(으)로 표시`,
+          () => (on ? clearPosting(post) : setPosting(post, company, type))
+        ));
       }
-      if (current) tools.appendChild(makeButton("해제", "jb-u", "표시 지우기", () => clearPosting(post)));
-      if (company) tools.appendChild(makeButton("✕ 기업 전체", "jb-c", `${company} 의 공고를 모두 패스`, () => blockCompany(company)));
+      if (company) {
+        sep();
+        tools.appendChild(makeButton("🙅 기업 패스", "jb-c", `${company} 의 공고를 모두 패스`, () => blockCompany(company)));
+      }
     }
-    if (company) tools.appendChild(makeButton("🔍 리뷰", "jb-r", `잡플래닛에서 ${company} 리뷰 검색`, () => openReview(company)));
+    if (company) {
+      sep();
+      tools.appendChild(makeButton("🔍 리뷰", "jb-r", `잡플래닛에서 ${company} 리뷰 검색`, () => openReview(company)));
+    }
     tools.title = [company, post.title].filter(Boolean).join(" · ");
     tools.style.display = "flex";
+    fitTools();
     placeTools();
   }
 

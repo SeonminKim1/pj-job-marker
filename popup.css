@@ -1,6 +1,6 @@
 * { box-sizing: border-box; }
 body {
-  width: 320px;
+  width: 350px;
   margin: 0;
   padding: 14px;
   font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
@@ -34,9 +34,8 @@ button {
 }
 button:hover { background: #991b1b; }
 
-.mode { display: flex; gap: 14px; margin: 10px 0; }
 
-ul { list-style: none; margin: 0; padding: 0; max-height: 300px; overflow-y: auto; }
+ul { list-style: none; margin: 0; padding: 0; }
 li {
   display: flex;
   align-items: center;
@@ -51,8 +50,6 @@ li button:hover { background: #fee2e2; color: #b91c1c; }
 
 #empty { color: #6b7280; text-align: center; margin: 16px 0; }
 
-details { margin-top: 10px; }
-summary { cursor: pointer; color: #6b7280; }
 textarea { height: 90px; margin-top: 6px; resize: vertical; }
 .row { display: flex; gap: 6px; margin-top: 6px; }
 .row button { flex: 1; }
@@ -76,7 +73,6 @@ h2 span { color: #9ca3af; font-weight: 400; }
 .block-h { color: #b91c1c; }
 .hold-h { color: #b45309; }
 .reject-h { color: #4b5563; }
-ul { max-height: 150px; }
 li .swap { font-size: 12px; padding: 2px 4px; }
 li .swap:hover { background: #f3f4f6; color: #374151; }
 
@@ -113,3 +109,105 @@ li a.open .title { color: #1d4ed8; font-weight: 600; }
 li a.open:hover { background: #eff6ff; }
 li a.open:hover .title { text-decoration: underline; }
 li .title-plain { font-weight: 600; }
+
+/* 버전 */
+h1 #version { color: #9ca3af; font-size: 11px; font-weight: 400; margin-left: 2px; }
+
+/* 자동 백업 */
+.backup-hint { margin-top: 6px; }
+#backup-now { background: #1d4ed8; }
+#backup-now:hover { background: #1e40af; }
+
+/* 사용법 안내 */
+.guide { display: grid; gap: 5px; margin: 0 0 8px; padding: 9px 10px; border-radius: 8px; background: #f9fafb; color: #4b5563; font-size: 12px; }
+.guide .step, .guide .extra { display: flex; align-items: center; gap: 6px; }
+.guide .extra { padding-left: 22px; }
+.guide .num { flex: none; width: 16px; height: 16px; border-radius: 50%; background: #111827; color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
+.guide .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { flex: none; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.chip.like { background: #dcfce7; color: #15803d; }
+.chip.hold { background: #fef3c7; color: #b45309; }
+.chip.block { background: #fee2e2; color: #b91c1c; }
+.chip.reject { background: #e5e7eb; color: #4b5563; }
+.chip.review { background: #dbeafe; color: #1d4ed8; }
+
+/* ---------- 목록 묶음 (카드) ---------- */
+#lists { display: grid; gap: 8px; }
+.group { border: 1px solid #e5e7eb; border-radius: 10px; background: #fff; overflow: hidden; }
+.group-head {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  padding: 8px 10px; border-radius: 0;
+  background: #f9fafb; color: inherit; font-size: 13px; text-align: left;
+}
+.group-head:hover { background: #f3f4f6; }
+.group-head .count { padding: 0 7px; border-radius: 999px; background: #fff; color: #6b7280; font-size: 11px; font-weight: 600; border: 1px solid #e5e7eb; }
+.group-head .caret { margin-left: auto; color: #9ca3af; transition: transform 0.15s; }
+.group.folded .caret { transform: rotate(-90deg); }
+.group.folded ul { display: none; }
+.like-g .group-head { background: #f0fdf4; color: #15803d; }
+.hold-g .group-head { background: #fffbeb; color: #b45309; }
+.block-g .group-head { background: #fef2f2; color: #b91c1c; }
+.reject-g .group-head { background: #f3f4f6; color: #4b5563; }
+
+.group li { padding: 8px 8px 8px 10px; border-bottom: 1px solid #f3f4f6; align-items: center; }
+.group li:last-child { border-bottom: 0; }
+.group li:hover { background: #fafafa; }
+li .title { line-height: 1.35; }
+li .memo { margin-top: 2px; }
+
+/* 줄 오른쪽 버튼: 2줄 (위: 바꾸기 3개 / 아래: 🔍 리뷰 2칸 + 🗑) */
+.actions { flex: none; display: grid; grid-template-columns: repeat(3, 26px); gap: 4px; }
+.actions button {
+  height: 24px; padding: 0; border-radius: 6px;
+  font-size: 12px; font-weight: 600; line-height: 24px; text-align: center;
+  transition: background 0.12s, color 0.12s, filter 0.12s;
+}
+.actions .swap { width: 26px; }
+.actions .swap-like   { background: #dcfce7; color: #15803d; }
+.actions .swap-hold   { background: #fef3c7; color: #b45309; }
+.actions .swap-block  { background: #fee2e2; color: #b91c1c; }
+.actions .swap-reject { background: #e5e7eb; color: #4b5563; }
+.actions .swap:hover  { filter: brightness(0.93); }
+.actions .review { grid-column: span 2; background: #dbeafe; color: #1d4ed8; font-size: 11px; }
+.actions .review:hover { background: #bfdbfe; color: #1e40af; }
+.actions .del { width: 26px; background: #f3f4f6; color: #6b7280; }
+.actions .del:hover { background: #fee2e2; color: #b91c1c; }
+.actions button:disabled { opacity: 0.4; filter: none; }
+
+/* 묶음 안 스크롤: 약 5개 높이까지 보이고 나머지는 스크롤 (휠·트랙패드·스크롤바 드래그) */
+.group ul {
+  max-height: 320px;
+  overflow-y: auto;
+  overscroll-behavior: contain;   /* 묶음 끝에서 팝업 전체가 같이 밀리지 않게 */
+  scroll-snap-type: y proximity;  /* 멈출 때 항목 경계에 부드럽게 맞춤 */
+  scrollbar-width: thin;
+  scrollbar-color: #d1d5db transparent;
+}
+.group li { scroll-snap-align: start; }
+.group.more ul { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 36px), transparent); }
+
+/* ---------- 위: 설정 (패스 공고 보기 · 사용) ---------- */
+h1 { white-space: nowrap; }
+.settings { display: flex; align-items: center; gap: 8px; }
+.seg-mode { display: flex; border: 1px solid #d1d5db; border-radius: 999px; overflow: hidden; font-size: 11px; }
+.seg-mode input { display: none; }
+.seg-mode span { display: block; padding: 3px 8px; color: #6b7280; cursor: pointer; white-space: nowrap; }
+.seg-mode span:hover { background: #f3f4f6; }
+.seg-mode input:checked + span { background: #111827; color: #fff; font-weight: 600; }
+.switch { font-size: 12px; }
+
+/* ---------- 아래: 백업 상태 바 (항상 바닥에 보임) ---------- */
+body { padding-bottom: 0; }
+footer {
+  position: sticky; bottom: 0; z-index: 2;
+  margin: 10px -14px 0; padding: 0 14px;
+  background: #fff; border-top: 1px solid #e5e7eb;
+}
+.backup-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 0 10px; }
+#backup-status { font-size: 12px; color: #15803d; }
+#backup-status.none { color: #9ca3af; }
+#backup-status.err { color: #b91c1c; font-weight: 600; }
+#backup-toggle { background: transparent; color: #4b5563; padding: 3px 6px; font-size: 12px; }
+#backup-toggle:hover { background: #f3f4f6; }
+.backup-panel { padding-top: 10px; }
+.backup-panel[hidden] { display: none; }

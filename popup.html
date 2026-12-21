@@ -6,32 +6,46 @@
 </head>
 <body>
   <header>
-    <h1>공고 메모장</h1>
-    <label class="switch" title="켜기/끄기">
-      <input type="checkbox" id="enabled">
-      <span>사용</span>
-    </label>
+    <h1>공고 메모장 <span id="version"></span></h1>
+    <div class="settings">
+      <div class="seg-mode" title="패스한 공고를 목록에서 어떻게 보여줄지">
+        <label><input type="radio" name="mode" value="mark"><span>X 표시</span></label>
+        <label><input type="radio" name="mode" value="hide"><span>숨기기</span></label>
+      </div>
+      <label class="switch" title="켜기/끄기">
+        <input type="checkbox" id="enabled">
+        <span>사용</span>
+      </label>
+    </div>
   </header>
 
-  <p class="hint">공고 카드에 마우스를 올리고 <b>♥ 관심 · 🤔 고민 · ✕ 패스 · 💔 탈락</b> 중 하나를 누르세요. <b>✕ 기업 전체</b>는 그 기업 공고를 모두 패스합니다.</p>
+  <div class="guide">
+    <div class="step"><span class="num">1</span><span>공고 카드에 <b>마우스를 올리면</b> 버튼이 떠요</span></div>
+    <div class="step"><span class="num">2</span><span class="chips">
+      <span class="chip like">💚 관심</span><span class="chip hold">🤔 고민</span><span class="chip block">🙅 패스</span><span class="chip reject">💔 탈락</span> 눌러 표시
+    </span></div>
+    <div class="extra"><span class="chip block">🙅 기업 패스</span> 그 기업 공고를 모두 패스</div>
+    <div class="extra"><span class="chip review">🔍 리뷰</span> 잡플래닛에서 기업 리뷰 검색</div>
+  </div>
 
   <div id="lists"></div>
   <p class="empty" id="empty">아직 표시한 공고가 없습니다.</p>
 
-  <div class="mode">
-    <span>패스한 공고:</span>
-    <label><input type="radio" name="mode" value="mark"> X 표시</label>
-    <label><input type="radio" name="mode" value="hide"> 숨기기</label>
-  </div>
-
-  <details>
-    <summary>백업 / 복원</summary>
+  <footer>
+    <div class="backup-panel" id="backup-panel" hidden>
+    <p class="hint backup-hint">바뀔 때마다 <b>다운로드/job-blocker-backup/backup-latest.json</b> 에 자동 저장돼요 (날짜별 사본도 함께). 복원할 땐 그 파일 내용을 아래에 붙여넣으세요.</p>
     <textarea id="bulk" placeholder="내보내기를 누르면 여기에 백업(JSON)이 나오고 클립보드에도 복사돼요. 다른 PC에선 여기에 붙여넣고 복원을 누르세요."></textarea>
     <div class="row">
       <button id="import">복원</button>
       <button id="export">내보내기(복사)</button>
+      <button id="backup-now">지금 백업</button>
     </div>
-  </details>
+    </div>
+    <div class="backup-bar">
+      <span id="backup-status"></span>
+      <button id="backup-toggle">백업 / 복원 ›</button>
+    </div>
+  </footer>
 
   <script src="popup.js"></script>
 </body>

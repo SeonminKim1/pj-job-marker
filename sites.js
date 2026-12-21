@@ -112,9 +112,14 @@ window.JB_SITES = [
     cardName: ["td.tplCo a", ".tplCo", "a > span.truncate.text-gray700", 'a[href*="Co_Read"]'],
     cardNameImgAlt: true, // 위에서 못 찾으면 로고 alt: "㈜티빙 로고" → "㈜티빙"
     pageCompany() {
-      // 기업 채용 페이지 제목: "㈜아이티센클로잇 채용 - 2026년 진행 중인 공고 총 3건 | 잡코리아"
-      if (!/\/Co_Read\//i.test(location.pathname)) return "";
-      const m = document.title.match(/^(.+?)\s*채용\s*-/);
+      // 기업 페이지: 예전 /Co_Read/... 또는 지금 /company/16153857/ (기업정보·채용·연봉 등 탭)
+      if (!/\/(Co_Read|company)\//i.test(location.pathname)) return "";
+      // 탭마다 제목 모양이 달라서, 모든 탭에 있는 숨은 입력값을 먼저 쓴다
+      const hidden = document.getElementById("corpHistName")?.value?.trim();
+      if (hidden) return hidden;
+      // 제목: "㈜아이티센클로잇 채용 - 2026년 진행 중인 공고 총 3건 | 잡코리아"
+      //       "(주)엑셈 2026년 기업정보 - 직원수, 근무환경, 복리후생 등 | 잡코리아"
+      const m = document.title.match(/^(.+?)\s*(?:\d{4}년\s*)?(?:채용|기업정보)\s*-/);
       return m ? m[1].trim() : "";
     },
     posting(card) {

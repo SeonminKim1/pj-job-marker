@@ -64,7 +64,7 @@ html[data-jb-mode="hide"] [data-jb-blocked] {
 }
 
 [data-jb-liked]::after {
-  content: "♥ " attr(data-jb-label) !important;
+  content: "💚 " attr(data-jb-label) !important;
   position: absolute !important;
   top: auto !important;
   right: 8px !important;
@@ -189,34 +189,76 @@ html[data-jb-mode="hide"] [data-jb-blocked] {
 }
 
 /* ---------- 카드 위 호버 버튼 ---------- */
+/* 메모장과 같은 색: 평소엔 옅은 색 칩, 지금 상태(jb-on)는 진하게 */
 #jb-tools {
   position: fixed;
   z-index: 2147483646;
   display: none;
   align-items: center;
-  gap: 1px;
+  gap: 2px;
   padding: 2px;
-  border-radius: 6px;
-  background: rgba(17, 24, 39, 0.85);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(17, 24, 39, 0.1);
+  box-shadow: 0 4px 14px rgba(17, 24, 39, 0.18);
   font: 600 11px/1 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  letter-spacing: 0;
 }
 #jb-tools button {
   all: unset;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
   padding: 3px 6px;
-  border-radius: 4px;
-  color: #fff;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: background 0.12s, color 0.12s, box-shadow 0.12s;
 }
-#jb-tools .jb-b:hover { background: #dc2626; }
-#jb-tools .jb-l:hover { background: #16a34a; }
-#jb-tools .jb-h:hover { background: #d97706; }
-#jb-tools .jb-x:hover { background: #4b5563; }
-#jb-tools .jb-u:hover { background: #4b5563; }
-#jb-tools .jb-c { margin-left: 2px; border-left: 1px solid rgba(255, 255, 255, 0.2); border-radius: 0 4px 4px 0; }
-#jb-tools .jb-c:hover { background: #7f1d1d; }
-#jb-tools .jb-r { margin-left: 2px; border-left: 1px solid rgba(255, 255, 255, 0.2); border-radius: 0 4px 4px 0; }
-#jb-tools .jb-r:hover { background: #2563eb; }
+#jb-tools .jb-sep { width: 1px; height: 12px; margin: 0 1px; background: #e5e7eb; }
+#jb-tools .jb-ic { font-size: 11px; }
+/* 좁은 카드: 1단계 기업 패스·리뷰는 아이콘만, 2단계 전부 아이콘만 */
+#jb-tools.jb-fit1 .jb-c .jb-lb, #jb-tools.jb-fit1 .jb-r .jb-lb, #jb-tools.jb-fit2 .jb-lb { display: none; }
+#jb-tools.jb-fit2 button { padding: 3px 5px; }
+
+#jb-tools .jb-l { background: #dcfce7; color: #15803d; }
+#jb-tools .jb-h { background: #fef3c7; color: #b45309; }
+#jb-tools .jb-b { background: #fee2e2; color: #b91c1c; }
+#jb-tools .jb-x { background: #e5e7eb; color: #4b5563; }
+#jb-tools .jb-c { background: #fff; color: #b91c1c; box-shadow: inset 0 0 0 1px #fecaca; }
+#jb-tools .jb-r { background: #dbeafe; color: #1d4ed8; }
+
+#jb-tools .jb-l:hover { background: #bbf7d0; }
+#jb-tools .jb-h:hover { background: #fde68a; }
+#jb-tools .jb-b:hover { background: #fecaca; }
+#jb-tools .jb-x:hover { background: #d1d5db; }
+#jb-tools .jb-c:hover { background: #fef2f2; }
+#jb-tools .jb-r:hover { background: #bfdbfe; }
+
+/* 지금 상태: 진하게 + 누르면 해제 */
+#jb-tools .jb-l.jb-on { background: #16a34a; color: #fff; }
+#jb-tools .jb-h.jb-on { background: #f59e0b; color: #1f2937; }
+#jb-tools .jb-b.jb-on { background: #dc2626; color: #fff; }
+#jb-tools .jb-x.jb-on { background: #4b5563; color: #fff; }
+#jb-tools .jb-c.jb-on { background: #dc2626; color: #fff; box-shadow: none; }
+#jb-tools .jb-on:hover { filter: brightness(0.92); }
+
+/* ---------- 기업 페이지 리뷰 버튼 ---------- */
+#jb-page-review {
+  all: unset;
+  position: fixed;
+  left: 20px;   /* 오른쪽 아래는 사이트 상담·채팅 버튼과 겹치는 경우가 많음 */
+  bottom: 20px;
+  z-index: 2147483646;
+  cursor: pointer;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(17, 24, 39, 0.9);
+  color: #fff;
+  font: 600 13px/1.2 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+}
+#jb-page-review:hover { background: #2563eb; }
 
 /* ---------- 토스트 ---------- */
 #jb-toast {
