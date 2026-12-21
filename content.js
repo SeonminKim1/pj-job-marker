@@ -1,16 +1,17 @@
 (() => {
   // 공고 단위로 관심 / 고민 / 패스 를 표시한다.
-  // 내부 키: like(관심) / hold(고민) / block(패스)
-  const ATTR = { block: "data-jb-blocked", like: "data-jb-liked", hold: "data-jb-hold" };
-  const MARKED = "[data-jb-blocked], [data-jb-liked], [data-jb-hold]";
+  // 내부 키: like(관심) / hold(고민) / block(패스) / reject(탈락: 지원했다가 떨어진 공고)
+  const ATTR = { block: "data-jb-blocked", like: "data-jb-liked", hold: "data-jb-hold", reject: "data-jb-rejected" };
+  const MARKED = "[data-jb-blocked], [data-jb-liked], [data-jb-hold], [data-jb-rejected]";
   const EXTRA_ATTRS = ["data-jb-label", "data-jb-static", "data-jb-flow", "data-jb-sig"];
   const TYPES = {
     like:  { label: "관심", icon: "♥",  cls: "jb-l", banner: "♥ 관심 표시한 공고예요" },
     hold:  { label: "고민", icon: "🤔", cls: "jb-h", banner: "🤔 고민 중인 공고예요" },
-    block: { label: "패스", icon: "✕",  cls: "jb-b", banner: "✕ 패스한 공고예요" }
+    block: { label: "패스", icon: "✕",  cls: "jb-b", banner: "✕ 패스한 공고예요" },
+    reject: { label: "탈락", icon: "💔", cls: "jb-x", banner: "💔 탈락한 공고예요" }
   };
-  const TYPE_ORDER = ["like", "hold", "block"];
-  const typeOf = (t) => (t === "like" || t === "hold" ? t : "block");
+  const TYPE_ORDER = ["like", "hold", "block", "reject"];
+  const typeOf = (t) => (t === "like" || t === "hold" || t === "reject" ? t : "block");
   const site = (window.JB_SITES || []).find((s) => s.host.test(location.hostname)) || null;
   if (!site) return;
   const store = chrome.storage.local;
@@ -35,6 +36,8 @@
     return r.height >= 40 && r.width >= 100 && r.height <= Math.max(700, innerHeight * 0.8);
   }
 
+  const CARD_BOUNDARY = new Set(["UL", "OL", "SECTION", "MAIN", "ASIDE", "NAV", "FORM"]);
+
   // 공고(linkId) 하나만 담고 있는 가장 바깥 상자 = 카드
   function singlePostingCard(el) {
     let node = el.nodeType === 1 ? el : el.parentElement;
@@ -48,7 +51,10 @@
       }
       ids.delete(null);
       if (ids.size > 1) break; // 공고가 2개 이상 → 목록 영역이므로 더 올라가지 않음
+      // 목록·구역 상자(제목이 붙은 section 등)는 카드가 아님 — 공고가 1개뿐인 목록에서 구역 전체가 잡히는 것 방지
+      if (CARD_BOUNDARY.has(node.tagName)) break;
       if (ids.size === 1 && isCardSized(node)) best = node;
+      if (node.tagName === "LI" && best) break; // 목록 항목 = 카드 한 장
       node = node.parentElement;
     }
     return best;
@@ -285,9 +291,10 @@
 
   // ---------- 카드 위 호버 버튼 ----------
   function cardCompanyName(card) {
-    if (site.nameAttr) {
-      const a = card.matches(`[${site.nameAttr}]`) ? card : card.querySelector(`[${site.nameAttr}]`);
-      if (a && a.getAttribute(site.nameAttr)) return a.getAttribute(site.nameAttr).trim();
+    // 배열이면 앞의 속성부터 우선
+    for (const attr of [].concat(site.nameAttr || [])) {
+      const a = card.matches(`[${attr}]`) ? card : card.querySelector(`[${attr}]`);
+      if (a && a.getAttribute(attr)) return a.getAttribute(attr).trim();
     }
     if (site.cardName) {
       // 배열이면 앞의 선택자부터 우선

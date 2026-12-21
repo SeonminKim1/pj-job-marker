@@ -110,6 +110,45 @@ html[data-jb-mode="hide"] [data-jb-blocked] {
   pointer-events: none !important;
 }
 
+/* ---------- 탈락 공고 ---------- */
+/* 회색으로 흐리게 덮고 오른쪽 아래에 배지 */
+[data-jb-rejected]::before {
+  content: "" !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 5 !important;
+  border: 3px solid #6b7280 !important;
+  border-radius: inherit !important;
+  background: rgba(229, 231, 235, 0.6) !important;
+  pointer-events: none !important;
+  box-sizing: border-box !important;
+  transition: opacity 0.15s !important;
+}
+[data-jb-rejected]:hover::before {
+  opacity: 0.3 !important;
+}
+
+[data-jb-rejected]::after {
+  content: "💔 " attr(data-jb-label) !important;
+  position: absolute !important;
+  top: auto !important;
+  right: 8px !important;
+  left: auto !important;
+  bottom: 8px !important;
+  z-index: 5 !important;
+  max-width: calc(100% - 16px) !important;
+  padding: 3px 9px !important;
+  border-radius: 999px !important;
+  background: #4b5563 !important;
+  color: #fff !important;
+  font: 700 12px/1.4 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important;
+  pointer-events: none !important;
+}
+
 /* ---------- 상단 배너 ---------- */
 #jb-banners {
   position: fixed;
@@ -136,6 +175,7 @@ html[data-jb-mode="hide"] [data-jb-blocked] {
 .jb-banner-block { background: #b91c1c; }
 .jb-banner-hold { background: #d97706; }
 .jb-banner-like { background: #15803d; }
+.jb-banner-reject { background: #4b5563; }
 
 .jb-banner button {
   all: unset;
@@ -171,6 +211,7 @@ html[data-jb-mode="hide"] [data-jb-blocked] {
 #jb-tools .jb-b:hover { background: #dc2626; }
 #jb-tools .jb-l:hover { background: #16a34a; }
 #jb-tools .jb-h:hover { background: #d97706; }
+#jb-tools .jb-x:hover { background: #4b5563; }
 #jb-tools .jb-u:hover { background: #4b5563; }
 #jb-tools .jb-c { margin-left: 2px; border-left: 1px solid rgba(255, 255, 255, 0.2); border-radius: 0 4px 4px 0; }
 #jb-tools .jb-c:hover { background: #7f1d1d; }
@@ -204,7 +245,8 @@ html[data-jb-mode="hide"] [data-jb-blocked] {
 /* ---------- 표의 한 줄(tr)이 카드인 경우 (잡코리아 채용정보 목록) ----------
    tr 에 ::before 를 넣으면 첫 번째 칸 자리를 차지해 칸이 밀리므로, 테두리는 outline 으로 그림 */
 tr[data-jb-liked]::before,
-tr[data-jb-hold]::before {
+tr[data-jb-hold]::before,
+tr[data-jb-rejected]::before {
   content: none !important;
 }
 tr[data-jb-liked] {
@@ -214,4 +256,9 @@ tr[data-jb-liked] {
 tr[data-jb-hold] {
   outline: 3px dashed #f59e0b !important;
   outline-offset: -3px !important;
+}
+tr[data-jb-rejected] {
+  outline: 3px solid #6b7280 !important;
+  outline-offset: -3px !important;
+  opacity: 0.6 !important;
 }

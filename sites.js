@@ -7,7 +7,7 @@
 //                카드 모양이 제각각이거나 클래스 이름이 자동 생성되는 사이트용 (linkId 필요)
 // linkId(a):     공고 링크 → 공고 id
 // 기업명(nameAttr / cardName / cardNameImgAlt)은 🔍 리뷰 검색과 목록 표시에 쓰임
-// nameAttr:      카드에 기업명이 속성으로 들어있는 경우 그 속성 이름 (가장 정확)
+// nameAttr:      카드에 기업명이 속성으로 들어있는 경우 그 속성 이름 (가장 정확, 배열이면 앞에서부터 우선)
 // cardName:      카드 안에서 기업명이 적힌 요소 선택자 (배열이면 앞에서부터 우선)
 // cardNameImgAlt: 기업명을 못 찾으면 카드 안 img 의 alt 를 기업명으로 사용
 // postingLinks:  공고 링크 선택자 (공고 단위 표시용)
@@ -18,25 +18,47 @@ window.JB_SITES = [
   {
     id: "wanted",
     host: /(^|\.)wanted\.co\.kr$/,
-    // 실제 구조: li > div[data-cy="job-card"] > a[href="/wd/123"]
+    // 목록 구조: li > div[data-cy="job-card"] > a[href="/wd/123"]
     //          기업명/공고명은 북마크 버튼의 data-company-name / data-position-name 속성에 있음
-    cards: 'li:has(> [data-cy="job-card"]), [data-cy="job-card"], a[href*="/wd/"]',
-    nameAttr: "data-company-name",
+    // 검색 결과 등 다른 모양의 카드는 "공고(/wd/) 하나만 담은 가장 바깥 상자"를 카드로 본다.
+    // (예전엔 a[href*="/wd/"] 자체를 카드로 봐서 링크 영역만 작게 표시되는 문제가 있었음)
+    // 포지션맵(/position-map): 공고 링크가 없는 클릭 상자.
+    //   wanted-main.js 가 React 데이터에서 공고 번호를 찾아 카드 상자에 data-jb-wpid / -wtitle / -wcompany 로 적어 둠
+    //   (목록 카드 썸네일의 data-impression-position-id 는 wanted-main.js 가 안 돌 때를 위한 예비)
+    //   공고를 고르면 주소에 ?position=123 이 붙음 (상세 패널)
+    cards: 'li:has(> [data-cy="job-card"]), [data-jb-wpid]',
+    singlePostingCard: true,
+    postingLinks: 'a[href*="/wd/"], [data-jb-wpid], [data-impression-position-id]',
+    linkId(a) {
+      const pid = a.getAttribute("data-jb-wpid") || a.getAttribute("data-impression-position-id");
+      if (pid) return /^\d+$/.test(pid) ? `wanted:${pid}` : null;
+      const m = (a.getAttribute("href") || "").match(/\/wd\/(\d+)/);
+      return m ? `wanted:${m[1]}` : null;
+    },
+    nameAttr: ["data-company-name", "data-jb-wcompany", "data-impression-company-name"],
     cardName: '[class*="JobCard__body__description"] span, [class*="companyName"], [class*="CompanyName"]',
-    postingLinks: 'a[href*="/wd/"]',
     posting(card) {
-      const a = card.matches('a[href*="/wd/"]') ? card : card.querySelector('a[href*="/wd/"]');
-      const m = a && (a.getAttribute("href") || "").match(/\/wd\/(\d+)/);
-      if (!m) return null;
+      const links = card.matches(this.postingLinks) ? [card] : [...card.querySelectorAll(this.postingLinks)];
+      const link = links.find((a) => this.linkId(a));
+      if (!link) return null;
+      const id = this.linkId(link);
       const title =
         card.querySelector("[data-position-name]")?.getAttribute("data-position-name") ||
+        (card.matches("[data-jb-wtitle]") ? card : card.querySelector("[data-jb-wtitle]"))?.getAttribute("data-jb-wtitle") ||
+        card.querySelector("[data-impression-position-name]")?.getAttribute("data-impression-position-name") ||
         card.querySelector('strong, [class*="position"]')?.textContent.trim() ||
         "";
-      return { id: `wanted:${m[1]}`, title, url: `https://www.wanted.co.kr/wd/${m[1]}` };
+      return { id, title, url: `https://www.wanted.co.kr/wd/${id.split(":")[1]}` };
     },
     detailPostingId() {
-      const m = location.pathname.match(/\/wd\/(\d+)/);
-      return m ? `wanted:${m[1]}` : null;
+      let m = location.pathname.match(/\/wd\/(\d+)/);
+      if (m) return `wanted:${m[1]}`;
+      // 포지션맵에서 공고를 고른 상태
+      if (location.pathname.startsWith("/position-map")) {
+        m = (new URLSearchParams(location.search).get("position") || "").match(/^\d+$/);
+        if (m) return `wanted:${m[0]}`;
+      }
+      return null;
     }
   },
   {

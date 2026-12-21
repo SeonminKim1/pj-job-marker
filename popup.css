@@ -75,6 +75,7 @@ h2 span { color: #9ca3af; font-weight: 400; }
 .like-h { color: #15803d; }
 .block-h { color: #b91c1c; }
 .hold-h { color: #b45309; }
+.reject-h { color: #4b5563; }
 ul { max-height: 150px; }
 li .swap { font-size: 12px; padding: 2px 4px; }
 li .swap:hover { background: #f3f4f6; color: #374151; }

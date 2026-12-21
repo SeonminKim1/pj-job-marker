@@ -5,10 +5,11 @@ const DEFAULTS = { postings: [], companies: [], enabled: true, mode: "mark" };
 const TYPES = {
   like: { icon: "♥", label: "관심" },
   hold: { icon: "🤔", label: "고민" },
-  block: { icon: "✕", label: "패스" }
+  block: { icon: "✕", label: "패스" },
+  reject: { icon: "💔", label: "탈락" }
 };
 const SITE_NAMES = { wanted: "원티드", jobkorea: "잡코리아", jobplanet: "잡플래닛", saramin: "사람인", remember: "리멤버", groupby: "그룹바이" };
-const typeOf = (x) => (x.type === "like" || x.type === "hold" ? x.type : "block");
+const typeOf = (x) => (TYPES[x.type] ? x.type : "block");
 
 function reviewQuery(name) {
   return name.replace(/\([^)]*\)|㈜|주식회사|유한회사/g, " ").replace(/\s+/g, " ").trim() || name;
