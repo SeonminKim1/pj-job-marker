@@ -10,7 +10,7 @@
     block: { label: "패스", icon: "🙅", cls: "jb-b", banner: "🙅 패스한 공고예요" },
     reject: { label: "탈락", icon: "💔", cls: "jb-x", banner: "💔 탈락한 공고예요" }
   };
-  const TYPE_ORDER = ["like", "hold", "block", "reject"];
+  const BAR_TYPES = ["like", "hold", "block"]; // 버튼바에 나오는 상태. 탈락(reject)은 공고 메모장에서만 바꿈
   const typeOf = (t) => (t === "like" || t === "hold" || t === "reject" ? t : "block");
   const site = (window.JB_SITES || []).find((s) => s.host.test(location.hostname)) || null;
   if (!site) return;
@@ -336,18 +336,14 @@
 
   function makeButton(label, cls, title, onClick) {
     const b = document.createElement("button");
-    // "💚 관심" → 아이콘 / 글자를 나눠 둠 (좁은 카드에선 글자를 숨기고 아이콘만)
+    // "💚 관심" → 아이콘 / 글자를 나눠 둠 (크기를 따로 조절)
     const i = label.indexOf(" ");
     const ic = document.createElement("span");
     ic.className = "jb-ic";
-    ic.textContent = i > 0 ? label.slice(0, i) : label;
-    b.appendChild(ic);
-    if (i > 0) {
-      const lb = document.createElement("span");
-      lb.className = "jb-lb";
-      lb.textContent = label.slice(i + 1);
-      b.appendChild(lb);
-    }
+    ic.textContent = label.slice(0, i);
+    const lb = document.createElement("span");
+    lb.textContent = label.slice(i + 1);
+    b.append(ic, lb);
     b.className = cls;
     b.title = title ? `${title}` : label;
     b.addEventListener("click", (e) => {
@@ -373,14 +369,15 @@
     tools.style.left = `${Math.max(4, Math.min(r.left + 6, innerWidth - tools.offsetWidth - 8))}px`;
   }
 
-  // 카드 폭의 85% 를 넘으면 단계적으로 줄임: 1) 기업 패스·리뷰 글자 숨김 2) 모든 글자 숨김(아이콘만)
+  // 카드 폭의 80% 를 넘으면 단계적으로 줄임 (아이콘·글자는 항상 보임): 1) 상태 / 기업 두 줄 2) 여백 축소
   function fitTools() {
-    const max = toolsCard.getBoundingClientRect().width * 0.85;
-    tools.classList.remove("jb-fit1", "jb-fit2");
-    if (tools.offsetWidth <= max) return;
-    tools.classList.add("jb-fit1");
-    if (tools.offsetWidth <= max) return;
-    tools.classList.add("jb-fit2");
+    const max = toolsCard.getBoundingClientRect().width * 0.8;
+    const steps = ["jb-fit1", "jb-fit2"];
+    tools.classList.remove(...steps);
+    for (const step of steps) {
+      if (tools.offsetWidth <= max) return;
+      tools.classList.add(step);
+    }
   }
 
   function showTools(card) {
@@ -396,16 +393,20 @@
     toolsCard = card;
     tools.textContent = "";
     const blockedCompany = company && companies.get(companyKey(company));
-    const sep = () => { const d = document.createElement("span"); d.className = "jb-sep"; tools.appendChild(d); };
+    // 버튼 묶음: 상태(관심·고민·패스) | 기업(기업 패스·리뷰)
+    const group = () => { const d = document.createElement("div"); d.className = "jb-group"; return d; };
+    const statusGroup = group();
+    const companyGroup = group();
     if (blockedCompany) {
       // 기업 패스 중인 카드: 기업 패스 해제만 보여줌
-      tools.appendChild(makeButton("🙅 기업 패스 해제", "jb-c jb-on", `${blockedCompany.name} 의 공고 표시를 모두 풀기`, () => unblockCompany(blockedCompany.name)));
+      companyGroup.appendChild(makeButton("🙅 기업 패스 해제", "jb-c jb-on", `${blockedCompany.name} 의 공고 표시를 모두 풀기`, () => unblockCompany(blockedCompany.name)));
     } else {
-      // 상태 4개는 항상 보이고, 지금 상태는 진하게. 진한 버튼을 다시 누르면 해제
+      // 지금 상태는 진하게, 진한 버튼을 다시 누르면 해제.
+      // 탈락한 공고는 메모장에서만 바꾸므로 상태 버튼을 빼서 실수로 덮어쓰지 않게 함
       const current = postings.get(post.id)?.type;
-      for (const type of TYPE_ORDER) {
+      for (const type of current === "reject" ? [] : BAR_TYPES) {
         const on = type === current;
-        tools.appendChild(makeButton(
+        statusGroup.appendChild(makeButton(
           `${TYPES[type].icon} ${TYPES[type].label}`,
           `${TYPES[type].cls}${on ? " jb-on" : ""}`,
           on ? `${TYPES[type].label} 표시 해제` : `이 공고를 ${TYPES[type].label}(으)로 표시`,
@@ -413,13 +414,19 @@
         ));
       }
       if (company) {
-        sep();
-        tools.appendChild(makeButton("🙅 기업 패스", "jb-c", `${company} 의 공고를 모두 패스`, () => blockCompany(company)));
+        companyGroup.appendChild(makeButton("🙅 기업 패스", "jb-c", `${company} 의 공고를 모두 패스`, () => blockCompany(company)));
       }
     }
     if (company) {
-      sep();
-      tools.appendChild(makeButton("🔍 리뷰", "jb-r", `잡플래닛에서 ${company} 리뷰 검색`, () => openReview(company)));
+      companyGroup.appendChild(makeButton("🔍 리뷰", "jb-r", `잡플래닛에서 ${company} 리뷰 검색`, () => openReview(company)));
+    }
+    if (!statusGroup.children.length && !companyGroup.children.length) return hideTools();
+    if (statusGroup.children.length && companyGroup.children.length) {
+      const sep = document.createElement("span");
+      sep.className = "jb-sep";
+      tools.append(statusGroup, sep, companyGroup);
+    } else {
+      tools.append(statusGroup.children.length ? statusGroup : companyGroup);
     }
     tools.title = [company, post.title].filter(Boolean).join(" · ");
     tools.style.display = "flex";

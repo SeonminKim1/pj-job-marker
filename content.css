@@ -194,6 +194,8 @@ html[data-jb-mode="hide"] [data-jb-blocked] {
   position: fixed;
   z-index: 2147483646;
   display: none;
+  box-sizing: border-box;
+  width: max-content;
   align-items: center;
   gap: 2px;
   padding: 2px;
@@ -216,22 +218,25 @@ html[data-jb-mode="hide"] [data-jb-blocked] {
   transition: background 0.12s, color 0.12s, box-shadow 0.12s;
 }
 #jb-tools .jb-sep { width: 1px; height: 12px; margin: 0 1px; background: #e5e7eb; }
+#jb-tools .jb-group { display: flex; align-items: center; gap: 2px; }
 #jb-tools .jb-ic { font-size: 11px; }
-/* 좁은 카드: 1단계 기업 패스·리뷰는 아이콘만, 2단계 전부 아이콘만 */
-#jb-tools.jb-fit1 .jb-c .jb-lb, #jb-tools.jb-fit1 .jb-r .jb-lb, #jb-tools.jb-fit2 .jb-lb { display: none; }
-#jb-tools.jb-fit2 button { padding: 3px 5px; }
+/* 좁은 카드: 1단계 두 줄(상태 / 기업), 2단계 여백 축소 */
+#jb-tools.jb-fit1 { flex-direction: column; align-items: flex-start; border-radius: 13px; }
+#jb-tools.jb-fit1 .jb-sep { display: none; }
+#jb-tools.jb-fit2, #jb-tools.jb-fit2 .jb-group { gap: 1px; }
+#jb-tools.jb-fit2 { letter-spacing: -0.4px; }
+#jb-tools.jb-fit2 button { padding: 3px 4px; gap: 1px; }
+#jb-tools.jb-fit2 .jb-ic { font-size: 10px; }
 
 #jb-tools .jb-l { background: #dcfce7; color: #15803d; }
 #jb-tools .jb-h { background: #fef3c7; color: #b45309; }
 #jb-tools .jb-b { background: #fee2e2; color: #b91c1c; }
-#jb-tools .jb-x { background: #e5e7eb; color: #4b5563; }
 #jb-tools .jb-c { background: #fff; color: #b91c1c; box-shadow: inset 0 0 0 1px #fecaca; }
 #jb-tools .jb-r { background: #dbeafe; color: #1d4ed8; }
 
 #jb-tools .jb-l:hover { background: #bbf7d0; }
 #jb-tools .jb-h:hover { background: #fde68a; }
 #jb-tools .jb-b:hover { background: #fecaca; }
-#jb-tools .jb-x:hover { background: #d1d5db; }
 #jb-tools .jb-c:hover { background: #fef2f2; }
 #jb-tools .jb-r:hover { background: #bfdbfe; }
 
@@ -239,7 +244,6 @@ html[data-jb-mode="hide"] [data-jb-blocked] {
 #jb-tools .jb-l.jb-on { background: #16a34a; color: #fff; }
 #jb-tools .jb-h.jb-on { background: #f59e0b; color: #1f2937; }
 #jb-tools .jb-b.jb-on { background: #dc2626; color: #fff; }
-#jb-tools .jb-x.jb-on { background: #4b5563; color: #fff; }
 #jb-tools .jb-c.jb-on { background: #dc2626; color: #fff; box-shadow: none; }
 #jb-tools .jb-on:hover { filter: brightness(0.92); }
 
